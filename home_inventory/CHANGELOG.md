@@ -2,7 +2,7 @@
 
 ## 0.44.1
 
-No change to the App or the integration: dependency updates now merge only after all checks have passed. Nothing to update unless you want to stay on the latest version.
+No change to how the App or the integration works: the App image picks up Alpine's latest security fixes (libxml2), and dependency updates now merge only after all checks have passed. Nothing to update unless you want to stay on the latest version.
 
 ## 0.44.0
 

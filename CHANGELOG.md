@@ -7,12 +7,14 @@ Each section is the text of its GitHub release. Versions up to 0.43.1 are descri
 
 ## [0.44.1] - 2026-11-29
 
-No change to the App or the integration: a fix to how dependency updates merge, and the project standard 1.3.0.
+No change to how the App or the integration works: image security fixes, a fix to how dependency updates merge, and the project standard 1.3.0.
 
 ### Security
 - Dependabot updates now merge only after this project's CI has finished and `ci-result` passed on that exact commit
   (the standard's new `dependabot-automerge.yml`, run after CI). Before, a grouped update could merge at once wherever
   branch protection didn't yet require `ci-result`. No update had merged that way here.
+- The App image installs Alpine's latest package fixes when it is built, which brings libxml2 2.13.9-r2 (seven HIGH
+  vulnerabilities fixed upstream since the Home Assistant base image was built).
 - The Trivy image used by the image scan is pinned by digest, and the secret scan's allowlist is always read from
   `main` (standard 1.3.0's reusable workflows).
 

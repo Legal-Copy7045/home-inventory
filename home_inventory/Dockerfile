@@ -23,6 +23,8 @@ ENV S6_KEEP_ENV=1 \
     HINV_DATA_DIR=/data
 
 WORKDIR /app
+# Alpine fixes published after the base image was built (e.g. libxml2 security releases), so the image scan passes.
+RUN apk upgrade --no-cache
 COPY server/pyproject.toml server/README.md /app/server/
 COPY server/home_inventory_server /app/server/home_inventory_server
 # The base image's setuptools is old (CVE-2025-47273) and its tempio template tool is built with an old Go; the App
