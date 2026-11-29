@@ -1,7 +1,7 @@
 # Stable IDs for the unit checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: T
-next: 721
+next: 722
 ids:
   T0001:
     key: server:tests/test_ai.py::test_identify_item_returns_suggestion_for_review
@@ -2165,3 +2165,6 @@ ids:
   T0720:
     key: integration:(suite)
     added: '2026-11-27'
+  T0721:
+    key: qc:regression/tests/test_workflows.py::test_container_images_in_steps_are_pinned_by_digest
+    added: '2026-11-29'
