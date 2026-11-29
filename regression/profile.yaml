@@ -24,6 +24,15 @@ stages:
 live:
   env: [HINV_LIVE_URL]      # local-only App address; usually unreachable from a cloud session, so those checks skip
 
+# A release touching any of these (regexes over changed paths) needs a full check first (STANDARD.md 3.7):
+# sign-in and roles, who sees what, uploads and backups, secrets, the integration's network checks, the image and its
+# deployment, CI and release workflows. Never layout, pages, CSS, docs or tests.
+material_paths: ['^home_inventory/server/home_inventory_server/(auth|privacy|config|limits|ha_api|main)\.py$',
+                 '^home_inventory/server/home_inventory_server/api/', '^home_inventory/server/home_inventory_server/services/(backup|media|weblink|barcode)\.py$',
+                 '^home_inventory/server/home_inventory_server/migrations/', '^custom_components/home_inventory/(api|panel|config_flow|diagnostics)\.py$',
+                 '^home_inventory/(Dockerfile|config\.yaml|build\.yaml)$', '^deploy/', '^\.github/workflows/', '^\.github/scripts/',
+                 '^\.trivyignore$', '^\.gitleaks\.toml$', 'secret']
+
 walkthrough:
   ui_paths: ['^home_inventory/frontend/']
 

@@ -6,7 +6,7 @@
     python3 regression/run.py --with-walkthrough    every stage, and the walkthrough beside them
     python3 regression/run.py --stage unit          one stage (repeatable; also --stage walkthrough)
     python3 regression/run.py report [--walkthrough]   out/report.html | out/walkthrough.html (this project's own)
-    python3 regression/run.py brief|log|summary|manual|schema|walkthrough-due ...   (standard.py)
+    python3 regression/run.py brief|log|summary|manual|schema|walkthrough-due|full-check-due ...   (standard.py)
 
 Everything goes to regression/out/ (not committed), in the standard's layout: <stage>.json, walkthrough.json,
 walkthrough/ (screenshots), walkthrough-checks.json, findings/<reviewer>.json, briefs/, logs/, report.html and
@@ -43,7 +43,7 @@ from qc.stages import (  # noqa: E402
 OUT = QC_DIR / "out"
 IDS = QC_DIR / "ids"
 WALK_PORTS = (18299, 18300, 18301, 18302)
-TOOLING = {"brief", "log", "summary", "manual", "schema", "walkthrough-due"}
+TOOLING = {"brief", "log", "summary", "manual", "schema", "walkthrough-due", "full-check-due"}
 
 
 def git(*args: str) -> str:

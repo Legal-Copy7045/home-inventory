@@ -34,9 +34,10 @@ python3 regression/run.py summary
 python3 regression/run.py manual phone-camera-photo pass --note "Pixel, Companion app"
 python3 regression/run.py schema findings|walkthrough
 python3 regression/run.py walkthrough-due       # exit 3 when no UI file changed since the last walkthrough
+python3 regression/run.py full-check-due [--maintenance]   # whether a full check must run before this release
 ```
 
-`brief`, `log`, `summary`, `manual`, `schema` and `walkthrough-due` are the standard's shared tooling
+`brief`, `log`, `summary`, `manual`, `schema`, `walkthrough-due` and `full-check-due` are the standard's shared tooling
 (`standard.py`, vendored, never edited here). The stages and `report` are this project's own (listed under `beyond`
 in `.github/standard.yaml`).
 
