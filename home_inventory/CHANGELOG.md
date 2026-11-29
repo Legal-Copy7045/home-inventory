@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.1
+
+No change to how the App or the integration works: the App image picks up Alpine's latest security fixes (libxml2), and dependency updates now merge only after all checks have passed. Nothing to update unless you want to stay on the latest version.
+
 ## 0.44.0
 
 No change to how the App or the integration works. The App image drops an unused tool from the Home Assistant base image and updates another, both flagged by the vulnerability scan. Releases are now tagged `v0.44.0` (with a `v`), and the project's checks and release steps follow a shared standard. Nothing to update unless you want to stay on the latest version.
