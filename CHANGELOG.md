@@ -5,6 +5,23 @@ All notable changes to Home Inventory (the App and the companion integration), n
 Each section is the text of its GitHub release. Versions up to 0.43.1 are described in
 [home_inventory/CHANGELOG.md](home_inventory/CHANGELOG.md) and `docs/release-notes/`.
 
+## [0.44.1] - 2026-11-29
+
+No change to the App or the integration: a fix to how dependency updates merge, and the project standard 1.3.0.
+
+### Security
+- Dependabot updates now merge only after this project's CI has finished and `ci-result` passed on that exact commit
+  (the standard's new `dependabot-automerge.yml`, run after CI). Before, a grouped update could merge at once wherever
+  branch protection didn't yet require `ci-result`. No update had merged that way here.
+- The Trivy image used by the image scan is pinned by digest, and the secret scan's allowlist is always read from
+  `main` (standard 1.3.0's reusable workflows).
+
+### Changed
+- Findings from a regression or walkthrough run that have a clear fix go into the next release without asking; the
+  owner is asked only when a fix is uncertain, weakens a security setting, changes a legal or governance rule, or merges
+  or removes pages (standard 1.2.0).
+- `regression/standard.py` 1.2.0: `log` no longer writes a second row for the same commit on the same day.
+
 ## [0.44.0] - 2026-11-27
 
 No change to how the App or the integration works: how the project is built, checked and released now follows the owner's

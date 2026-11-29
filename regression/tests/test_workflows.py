@@ -128,6 +128,16 @@ def test_images_build_from_the_release_tag():
     assert {m["arch"] for m in wf["jobs"]["images"]["strategy"]["matrix"]["include"]} == {"aarch64", "amd64"}
 
 
+def test_container_images_in_steps_are_pinned_by_digest():
+    """Third-party images run from steps (STANDARD.md 1.5); the App's own ghcr images are built here, not pulled."""
+    seen = []
+    for path in WF.glob("*.y*ml"):
+        for m in re.finditer(r"\b((?:aquasec|ghcr\.io/(?!legal-copy7045))[\w./-]*:[\w.-]+\S*)", path.read_text()):
+            seen.append(m.group(1))
+            assert "@sha256:" in m.group(1), f"{path.name}: {m.group(1)} is not pinned by digest"
+    assert any(s.startswith("aquasec/trivy") for s in seen)  # the check really looked at the Trivy image
+
+
 def test_codeql_weekly_and_on_demand_only():
     wf = load("codeql.yml")
     assert set(wf["on"]) == {"schedule", "workflow_dispatch"}
@@ -138,7 +148,8 @@ def test_no_other_workflow_runs_on_push_or_pull_request():
     for path in WF.glob("*.y*ml"):
         on = load(path.name)["on"]
         if path.name == "dependabot-automerge.yml":
-            assert set(on) == {"pull_request"}
+            # Runs after CI and merges only once ci-result passed on that exact commit (standard 1.3.0).
+            assert set(on) == {"workflow_run"} and on["workflow_run"]["workflows"] == [load("ci.yml")["name"]]
         elif path.name != "ci.yml":
             assert not {"push", "pull_request", "pull_request_target"} & set(on), path.name
 
@@ -154,6 +165,6 @@ def test_dependabot_weekly_on_sunday_and_grouped():
 def test_versions_and_standard_files():
     assert subprocess.run(["python3", ".github/scripts/check_versions.py"], cwd=ROOT, capture_output=True).returncode == 0
     std = yaml.safe_load((ROOT / ".github/standard.yaml").read_text())
-    assert std["standard"] == "1.2.0" and std["weekly_slot"] == "Sun 02:17"
+    assert std["standard"] == "1.3.0" and std["weekly_slot"] == "Sun 02:17"
     assert all(b["concept"] and b["what"] for b in std["beyond"])
     assert all(e["rule"] and e["reason"] for e in std["exceptions"])
