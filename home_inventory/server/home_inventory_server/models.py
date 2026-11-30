@@ -445,6 +445,10 @@ class HistoryEvent(Base):
     # Secondary references so "container history" also shows items that
     # moved in or out of it.
     related_container_ids: Mapped[str | None] = mapped_column(String(200))
+    # About customer equipment (set when it is written, and when an item gets
+    # a customer owner), so the entry stays hidden from read-only users even
+    # after the item is permanently deleted (see privacy.py).
+    customer: Mapped[bool] = mapped_column(default=False, server_default="0")
 
 
 class BarcodeCache(Base):
@@ -1144,6 +1148,9 @@ class VerificationEntry(Base):
     note: Mapped[str | None] = mapped_column(String(300))
     checked_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # The item was customer equipment when it was checked: item_name is then
+    # hidden from read-only users, also after the item is deleted (privacy.py).
+    customer: Mapped[bool] = mapped_column(default=False, server_default="0")
 
 
 # ---------------------------------------------------------------------------

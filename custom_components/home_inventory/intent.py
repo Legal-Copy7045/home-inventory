@@ -765,6 +765,8 @@ def low_stock_answer(rows: list[dict[str, Any]]) -> str:
 
 
 def loans_answer(rows: list[dict[str, Any]]) -> str:
+    # Customer equipment lent on is never named (see household_only).
+    rows = [r for r in rows or [] if not (r.get("item") or {}).get("owner")]
     if not rows:
         return "Nothing is lent out."
     names = [f"{r['item']['name']} to {r['borrower']}" for r in rows]

@@ -26,7 +26,8 @@ beyond:                    # more advanced than the baseline, kept on purpose
   - concept: Release images
     what: >-
       The release path also builds and pushes the App images for both architectures from the release tag, checks the
-      tag's versions, and smoke-tests the published amd64 image (images.yml, re-runnable by hand).
+      tag's versions, and smoke-tests the amd64 image before either architecture is pushed (images.yml,
+      re-runnable by hand).
 exceptions:                # done differently, each with its reason
   - rule: "3.1 IDs are PREFIX-0001: \"key\" (standard prefixes CI/UNIT/PAGE/LIVE/MAN/WALK)"
     reason: >-

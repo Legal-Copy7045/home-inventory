@@ -104,6 +104,40 @@ def test_voice_helpers_leave_out_customer_equipment():
     assert "Morgan" not in speech and "Hedge trimmer" in speech
 
 
+def test_loans_answer_leaves_out_customer_equipment():
+    from custom_components.home_inventory.intent import loans_answer
+
+    owner = {"kind": "customer", "customer_id": 3, "name": "Morgan"}
+    rows = [{"item": {"name": "Ladder", "owner": None}, "borrower": "Sam"},
+            {"item": {"name": "Morgan's chainsaw", "owner": owner}, "borrower": "Jordan"}]
+    speech = loans_answer(rows)
+    assert speech.startswith("1 thing is lent out") and "Ladder to Sam" in speech
+    assert "chainsaw" not in speech and "Morgan" not in speech
+    assert loans_answer(rows[1:]) == "Nothing is lent out."
+
+
+async def test_voice_loans_answer_never_names_customer_equipment(hass: HomeAssistant, inventory_app, hass_admin_user):
+    from homeassistant.helpers import intent
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    sent = async_mock_service(hass, "notify", "mobile_app_family_tablet")
+    customer = inventory_app.ui("POST", "customers", {"name": "Morgan Hillcrest"})
+    eq = inventory_app.ui("POST", f"customers/{customer['id']}/equipment", {"name": "Customer review chainsaw"})
+    inventory_app.ui("POST", f"items/{eq['id']}/loan", {"borrower": "Jordan"})
+    entry = await _setup_via_user_flow(hass, inventory_app)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(flow["flow_id"], {"voice_notify": "all",
+                                                                        "notify_service": "notify.mobile_app_family_tablet"})
+    await hass.async_block_till_done()
+    resp = await intent.async_handle(hass, "conversation", "HomeInventoryOnLoan", {},
+                                     context=Context(user_id=hass_admin_user.id))
+    await hass.async_block_till_done()
+    speech = resp.speech["plain"]["speech"]
+    assert "chainsaw" not in speech and speech == "Nothing is lent out."
+    assert all("chainsaw" not in str(call.data) for call in sent)
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_voice_answer_never_names_customer_equipment(hass: HomeAssistant, inventory_app, hass_admin_user):
     from homeassistant.helpers import intent
     from pytest_homeassistant_custom_component.common import async_mock_service

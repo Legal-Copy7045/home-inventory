@@ -35,6 +35,7 @@ from ..models import (
     Setting,
     User,
 )
+from ..privacy import can_view_value
 from ..schemas import (
     BULK_MAX,
     AdjustIn,
@@ -560,7 +561,13 @@ _ITEM_ORDER = {
 }
 
 
+def _sort_for(db: Session, sort: str) -> str:
+    """Sorting by value would reveal it: people who may not see value get name order."""
+    return "name" if sort == "value" and not can_view_value(db) else sort
+
+
 def _ordered_item_ids(db: Session, r: Resolver, conds, sort: str) -> list[int]:
+    sort = _sort_for(db, sort)
     if sort == "location":
         # Grouped by where things are: place path, then name; unplaced last.
         rows = db.execute(_item_base(Item.id, Item.container_id, Item.location_id, Product.name).where(*conds)).all()
@@ -592,6 +599,7 @@ def list_items(
 ):
     r = _resolver(db)
     conds = _item_filters(r, q, status, category, container_id, location_id, loose, needs_details)
+    sort = _sort_for(db, sort)
     if sort == "location":
         ids = _ordered_item_ids(db, r, conds, sort)
         total, page_ids = len(ids), ids[offset : offset + limit]

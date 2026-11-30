@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import secrets
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,6 +62,20 @@ def taken_on(data: bytes) -> str | None:
         return date(int(raw[0:4]), int(raw[5:7]), int(raw[8:10])).isoformat()
     except ValueError:
         return None
+
+
+# What the App itself stores (save() re-encodes images to JPEG/PNG; older
+# versions and restores may carry WebP/GIF).  Anything else - only possible
+# through a crafted backup - is served as a download, never inline.
+SERVED_TYPES = frozenset({"image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"})
+_STORED_NAME = re.compile(r"(?P<d>[0-9a-f]{2})/(?P=d)[0-9a-f]{30}\.(?:jpg|jpeg|png|webp|gif|pdf)")
+_THUMB_NAME = re.compile(r"(?P<d>[0-9a-f]{2})/(?P=d)[0-9a-f]{30}\.thumb\.jpg")
+
+
+def stored_name_ok(stored_path: str | None, thumb_path: str | None) -> bool:
+    """Whether the paths have the random-name pattern :meth:`MediaStore.save` writes."""
+    return bool(stored_path and _STORED_NAME.fullmatch(stored_path)) and (
+        thumb_path is None or _THUMB_NAME.fullmatch(thumb_path) is not None)
 
 
 class MediaStore:

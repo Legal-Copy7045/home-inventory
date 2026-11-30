@@ -19,6 +19,8 @@ ORM entities, so these criteria never filter their own sub-queries.
 
 from __future__ import annotations
 
+import functools
+
 from sqlalchemy import and_, event, exists, false, not_, or_, select
 from sqlalchemy.orm import ORMExecuteState, Session, sessionmaker, with_loader_criteria
 
@@ -44,6 +46,7 @@ from .models import (
     ServicePart,
     ShoppingListItem,
     Tag,
+    VerificationEntry,
 )
 
 FLAG = "can_view_customers"
@@ -80,8 +83,11 @@ def _household_service_event(col):
     ))
 
 
-def _criteria():
-    return [
+@functools.cache
+def _criteria() -> tuple:
+    """Built once: the expressions never change, and building the table
+    aliases for every query made each read-only request take seconds."""
+    return (
         with_loader_criteria(Item, ~_customer_item(Item.id)),
         with_loader_criteria(Product, ~_customer_only_product(Product.id)),
         with_loader_criteria(Attachment, and_(
@@ -106,16 +112,21 @@ def _criteria():
         with_loader_criteria(ShoppingListItem, ~_customer_only_product(ShoppingListItem.product_id)),
         with_loader_criteria(HistoryEvent, and_(
             HistoryEvent.entity_type != "customer",
+            HistoryEvent.customer.is_(False),
             ~HistoryEvent.action.like("repair\\_%", escape="\\"),
             ~HistoryEvent.action.like("owner\\_%", escape="\\"),
             or_(HistoryEvent.entity_type != "item", ~_customer_item(HistoryEvent.entity_id)),
             or_(HistoryEvent.entity_type != "product", ~_customer_only_product(HistoryEvent.entity_id)),
         )),
+        with_loader_criteria(VerificationEntry, and_(
+            VerificationEntry.customer.is_(False),
+            or_(VerificationEntry.item_id.is_(None), ~_customer_item(VerificationEntry.item_id)),
+        )),
         with_loader_criteria(Customer, false()),
         with_loader_criteria(CustomerContact, false()),
         with_loader_criteria(RepairJob, false()),
         with_loader_criteria(RepairJobEvent, false()),
-    ]
+    )
 
 
 def install(factory: sessionmaker) -> None:
@@ -129,3 +140,14 @@ def install(factory: sessionmaker) -> None:
 
 def can_view_customers(db: Session) -> bool:
     return bool(db.info.get(FLAG, True))
+
+
+VALUE_FLAG = "can_view_value"
+
+
+def can_view_value(db: Session | None) -> bool:
+    """Whether this request may see what things are worth (prices paid, AI
+    value estimates, report totals).  Read-only people may not; members,
+    administrators, the integration's contextless requests (its sensors) and
+    background work may.  Set by :func:`auth.resolve_actor`."""
+    return db is None or bool(db.info.get(VALUE_FLAG, True))

@@ -55,7 +55,7 @@ async def read_checklist(container_id: int, request: Request, file: UploadFile =
         images = cl.page_images(data, file.content_type)
     except cl.ChecklistError as err:
         raise HTTPException(422, str(err)) from err
-    st.rate_limiter.check(actor.user_id, "ai")
+    st.rate_limiter.check(actor.user_id, "ai", cost=len(images))  # one AI request per page
     expected = cl.rows(db, c)
     read, extras = [], []
     try:

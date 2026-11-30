@@ -29,6 +29,7 @@ from ..models import (
     Setting,
     User,
 )
+from ..privacy import can_view_value
 from ..schemas import (
     SettingsIn,
     UserRoleIn,
@@ -87,7 +88,8 @@ def history(
     if before_id:
         stmt = stmt.where(HistoryEvent.id < before_id)
     rows = db.scalars(stmt.order_by(HistoryEvent.id.desc()).limit(limit)).all()
-    return {"events": [stats_svc.history_out(h) for h in rows], "next_before_id": rows[-1].id if len(rows) == limit else None}
+    hide = not can_view_value(db)
+    return {"events": [stats_svc.history_out(h, hide_value=hide) for h in rows], "next_before_id": rows[-1].id if len(rows) == limit else None}
 
 
 @router.get("/trash")
@@ -161,7 +163,7 @@ def set_user_role(user_id: int, data: UserRoleIn, request: Request, actor: Actor
     # "Automatic" for yourself is only allowed when it would still make you an
     # administrator (a Home Assistant administrator, or listed in admin_users).
     if u.id == actor.user_id and data.role is None and automatic_role(
-            u, _state(request).settings, match_username=actor.channel == "ingress") is not Role.admin:
+            u, _state(request).settings, match_username=actor.match_username) is not Role.admin:
         raise HTTPException(409, "You cannot remove your own administrator role")
     before = u.role_override.value if u.role_override else None
     u.role_override = data.role

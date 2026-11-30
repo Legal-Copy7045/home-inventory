@@ -124,23 +124,44 @@ def test_images_build_from_the_release_tag():
     assert set(wf["on"]) == {"workflow_call", "workflow_dispatch"}
     steps = wf["jobs"]["images"]["steps"]
     assert steps[0]["with"]["ref"] == "v${{ inputs.version }}"
-    assert wf["jobs"]["images"]["permissions"] == {"contents": "read", "packages": "write"}
+    # Building can't push; only the push job may write packages.
+    assert wf["jobs"]["images"]["permissions"] == {"contents": "read"}
+    assert wf["jobs"]["push"]["permissions"] == {"contents": "read", "packages": "write"}
     assert {m["arch"] for m in wf["jobs"]["images"]["strategy"]["matrix"]["include"]} == {"aarch64", "amd64"}
 
 
 def test_images_are_smoke_tested_before_push_and_latest_only_for_main():
-    steps = load("images.yml")["jobs"]["images"]["steps"]
+    jobs = load("images.yml")["jobs"]
+    steps = jobs["images"]["steps"]
     names = [st.get("name") or st.get("uses", "") for st in steps]
     build = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("docker/build-push-action"))
     assert steps[build]["with"]["push"] is False and steps[build]["with"]["load"] is True
     smoke = names.index("Smoke-test the image before it is published")
-    push = names.index("Push")
-    assert build < smoke < push, names
-    assert "docker push" in steps[push]["run"]
+    save = names.index("Save the tested image")
+    upload = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("actions/upload-artifact@"))
+    assert build < smoke < save < upload, names
+    assert "docker save" in steps[save]["run"]
+    # Nothing in the build job pushes or logs in to the registry.
+    assert not any("docker push" in (st.get("run") or "") or st.get("uses", "").startswith("docker/login-action")
+                   for st in steps)
     # :latest is added only when the version asked for is VERSION on main.
     tags = steps[names.index("Image tags (latest only for the newest release)")]["run"]
     assert "ref=main" in tags and ':latest"' in tags and '[ "$main" = "$WANT" ]' in tags
     assert "latest" not in steps[build]["with"]["tags"]
+
+
+def test_no_architecture_is_pushed_unless_every_build_and_the_smoke_test_passed():
+    jobs = load("images.yml")["jobs"]
+    push = jobs["push"]
+    assert push["needs"] in ("images", ["images"]) and "if" not in push  # skipped when any architecture failed
+    steps = push["steps"]
+    names = [st.get("name") or st.get("uses", "") for st in steps]
+    download = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("actions/download-artifact@"))
+    run = steps[names.index("Push")]["run"]
+    assert download < names.index("Push")
+    assert "docker load" in run and "docker push --all-tags" in run
+    assert "aarch64 amd64" in run  # both architectures, pushed only after both were loaded
+    assert not any(st.get("uses", "").startswith(("docker/build-push-action", "actions/checkout")) for st in steps)
 
 
 def test_privacy_denylist_gets_only_its_secret():

@@ -136,7 +136,7 @@ export function EquipmentSection({ itemId, edit, onChanged, initial, startTracki
       {/* On the equipment page its header already has these actions. */}
       <div className="row wrap" style={{ gap: 6, marginBottom: 10 }}>
         {!hideTasks && <a className="btn small ghost" href={url(`api/v1/items/${itemId}/service-history.pdf`)} download>Service history PDF</a>}
-        <WorthFixingButton itemId={itemId} />
+        {me.can_edit && <WorthFixingButton itemId={itemId} />}
       </div>
       {(meter === "hours" || meter === "both" || meter === "cycles") && (
         <div className="row between wrap" style={{ marginBottom: 10 }}>

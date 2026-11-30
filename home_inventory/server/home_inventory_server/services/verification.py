@@ -131,6 +131,7 @@ def _entry(db: Session, actor: Actor, s: VerificationSession, item: Item, result
                                                           VerificationEntry.item_id == item.id)):
         db.delete(old)
     e = VerificationEntry(session_id=s.id, item_id=item.id, item_name=item.product.name[:300], result=result,
+                          customer=audit.about_customer_equipment(db, "item", item.id),
                           checked_by_id=actor.user_id, **kw)
     db.add(e)
     return e

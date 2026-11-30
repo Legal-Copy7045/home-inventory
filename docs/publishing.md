@@ -4,7 +4,7 @@ Anyone can already install from the public repository URL. These steps make inst
 
 ## 1. Prebuilt App images (once, then every release)
 
-`.github/workflows/images.yml` runs right after the release path creates a GitHub release (below). It checks out the release tag, checks that every version number matches it, builds `aarch64` and `amd64` images, tests that the published amd64 image starts, and pushes:
+`.github/workflows/images.yml` runs right after the release path creates a GitHub release (below). It checks out the release tag, checks that every version number matches it, builds `aarch64` and `amd64` images, tests that the amd64 image starts, and only when both images built and the test passed pushes both (a separate `push` job that needs every architecture, so a failed check publishes neither):
 
 ```
 ghcr.io/legal-copy7045/aarch64-home-inventory:<version>
@@ -21,7 +21,7 @@ ghcr.io/legal-copy7045/amd64-home-inventory:<version>
    image: "ghcr.io/legal-copy7045/{arch}-home-inventory"
    ```
 
-   From then on, Home Assistant downloads the image for the version in `config.yaml`. **Every version must have a published release.** If the image for a version is missing, installs and updates of that version fail. Releases publish themselves when a version bump is merged (below). The images take about three minutes to build, so an update tried in the first few minutes after a merge can fail; it works once the **CI** run on `main` (its `images` jobs) is green.
+   From then on, Home Assistant downloads the image for the version in `config.yaml`. **Every version must have a published release.** If the image for a version is missing, installs and updates of that version fail. Releases publish themselves when a version bump is merged (below). The images take about three minutes to build, so an update tried in the first few minutes after a merge can fail; it works once the **CI** run on `main` (its `images` and `push` jobs) is green.
 
 Don't add the `image:` line before step 2 works: users would get "image not found" instead of a local build.
 

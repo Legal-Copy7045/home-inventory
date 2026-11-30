@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..auth import Actor, current_actor, get_db, require_member
 from ..models import Product, ProductSource, ShoppingListItem
+from ..privacy import can_view_value
 from ..schemas import HandoffIn, PurchasedIn, RestockIn, ShoppingAddIn, ShoppingPatch, SourceIn, SourcePatch
 from ..services import inventory as inv
 from ..services import replenishment as repl
@@ -44,7 +45,7 @@ def _product_detail(db: Session, product_id: int) -> dict:
             "preferred_name": prof.preferred_name if prof else None,
             "notes": prof.notes if prof else None,
             "last_purchased_on": prof.last_purchased_on.isoformat() if prof and prof.last_purchased_on else None,
-            "last_price": float(prof.last_price) if prof and prof.last_price is not None else None,
+            "last_price": float(prof.last_price) if prof and prof.last_price is not None and can_view_value(db) else None,
         },
         "status": repl.product_row(db, product, settings, open_items),
         "sources": [repl.source_out(s, settings, product.name) for s in sources],
