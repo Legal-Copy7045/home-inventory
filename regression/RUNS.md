@@ -1,5 +1,9 @@
 # Regression runs
 
+| Date (UTC) | Commit | Version | Audit | Pass | Fail | Skip | Manual due | Failing IDs | Findings | Report |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-30 12:36 | `6b10808` | 0.44.1 | full (full check) | 1268 | 0 | 24 | 19 | none | 4 medium, 11 low, 5 info | [regression](https://claude.ai/artifact/LWhBRxRqqiFXYLgPumHH3r) · [walkthrough](https://claude.ai/artifact/T4qeorpbaZxovm6mEGQCSt) |
+
 One line per `/regression` (or `/full-check`) run, newest last. Written by `python3 regression/run.py log`.
 Check IDs are stable (see `regression/ids/`). Security findings are counted here by severity only; their IDs and
 details are in the private report (this repository is public).
