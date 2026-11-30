@@ -179,7 +179,10 @@ put(f"equipment/{mower['id']}/manuals", json={"order": [{"attachment_id": op["id
 post("shopping-list", json={"name": "Trimmer line 0.095 in", "manufacturer": "Oregon", "model_number": "22-595", "url": "https://example.com/trimmer-line", "quantity": 1})
 pt = get("items", params={"q": "Paper towels"})
 pt = (pt["items"] if isinstance(pt, dict) else pt)[0]
-post("shopping-list", json={"product_id": pt["product_id"], "quantity": 3})
+# Running low (1 of 4) may already have put it on the list, depending on timing.
+r = c.post("shopping-list", json={"product_id": pt["product_id"], "quantity": 3})
+if not (r.status_code == 422 and "already on the shopping list" in r.text):
+    ok(r)
 
 # A loan
 ladder = item("Extension ladder", L(garage), category="Tools")
