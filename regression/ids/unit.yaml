@@ -1,7 +1,7 @@
 # Stable IDs for the unit checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: T
-next: 781
+next: 845
 ids:
   T0001:
     key: server:tests/test_ai.py::test_identify_item_returns_suggestion_for_review
@@ -2344,4 +2344,196 @@ ids:
     added: '2026-11-30'
   T0780:
     key: qc:regression/tests/test_workflows.py::test_no_architecture_is_pushed_unless_every_build_and_the_smoke_test_passed
+    added: '2026-11-30'
+  T0781:
+    key: server:tests/test_full_check_045.py::test_read_only_username_still_restricts_on_id_only_requests
+    added: '2026-11-30'
+  T0782:
+    key: server:tests/test_full_check_045.py::test_stored_admin_username_does_not_make_id_only_requests_admin
+    added: '2026-11-30'
+  T0783:
+    key: server:tests/test_full_check_045.py::test_stored_admin_username_does_not_grant_admin_during_an_outage
+    added: '2026-11-30'
+  T0784:
+    key: server:tests/test_full_check_045.py::test_own_automatic_role_check_agrees_with_resolve_actor_during_an_outage
+    added: '2026-11-30'
+  T0785:
+    key: server:tests/test_full_check_045.py::test_inventory_check_entry_of_a_deleted_household_item_stays_visible
+    added: '2026-11-30'
+  T0786:
+    key: server:tests/test_full_check_045.py::test_typed_or_unknown_hint_counts_as_no_hint[manual]
+    added: '2026-11-30'
+  T0787:
+    key: server:tests/test_full_check_045.py::test_typed_or_unknown_hint_counts_as_no_hint[unknown]
+    added: '2026-11-30'
+  T0788:
+    key: server:tests/test_full_check_045.py::test_typed_or_unknown_hint_counts_as_no_hint[MANUAL]
+    added: '2026-11-30'
+  T0789:
+    key: server:tests/test_full_check_045.py::test_typed_or_unknown_hint_counts_as_no_hint[rss_14]
+    added: '2026-11-30'
+  T0790:
+    key: server:tests/test_full_check_045.py::test_typed_or_unknown_hint_counts_as_no_hint[]
+    added: '2026-11-30'
+  T0791:
+    key: server:tests/test_full_check_045.py::test_typed_short_upc_is_looked_up
+    added: '2026-11-30'
+  T0792:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_128-12345670]
+    added: '2026-11-30'
+  T0793:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_128-012345678905]
+    added: '2026-11-30'
+  T0794:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_128-4006381333931]
+    added: '2026-11-30'
+  T0795:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_128-10012345678902]
+    added: '2026-11-30'
+  T0796:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_128-96385074]
+    added: '2026-11-30'
+  T0797:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_39-12345670]
+    added: '2026-11-30'
+  T0798:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_39-012345678905]
+    added: '2026-11-30'
+  T0799:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_39-4006381333931]
+    added: '2026-11-30'
+  T0800:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_39-10012345678902]
+    added: '2026-11-30'
+  T0801:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_39-96385074]
+    added: '2026-11-30'
+  T0802:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_93-12345670]
+    added: '2026-11-30'
+  T0803:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_93-012345678905]
+    added: '2026-11-30'
+  T0804:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_93-4006381333931]
+    added: '2026-11-30'
+  T0805:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_93-10012345678902]
+    added: '2026-11-30'
+  T0806:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[code_93-96385074]
+    added: '2026-11-30'
+  T0807:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[codabar-12345670]
+    added: '2026-11-30'
+  T0808:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[codabar-012345678905]
+    added: '2026-11-30'
+  T0809:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[codabar-4006381333931]
+    added: '2026-11-30'
+  T0810:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[codabar-10012345678902]
+    added: '2026-11-30'
+  T0811:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[codabar-96385074]
+    added: '2026-11-30'
+  T0812:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[qr_code-12345670]
+    added: '2026-11-30'
+  T0813:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[qr_code-012345678905]
+    added: '2026-11-30'
+  T0814:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[qr_code-4006381333931]
+    added: '2026-11-30'
+  T0815:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[qr_code-10012345678902]
+    added: '2026-11-30'
+  T0816:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[qr_code-96385074]
+    added: '2026-11-30'
+  T0817:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[data_matrix-12345670]
+    added: '2026-11-30'
+  T0818:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[data_matrix-012345678905]
+    added: '2026-11-30'
+  T0819:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[data_matrix-4006381333931]
+    added: '2026-11-30'
+  T0820:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[data_matrix-10012345678902]
+    added: '2026-11-30'
+  T0821:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[data_matrix-96385074]
+    added: '2026-11-30'
+  T0822:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[aztec-12345670]
+    added: '2026-11-30'
+  T0823:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[aztec-012345678905]
+    added: '2026-11-30'
+  T0824:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[aztec-4006381333931]
+    added: '2026-11-30'
+  T0825:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[aztec-10012345678902]
+    added: '2026-11-30'
+  T0826:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[aztec-96385074]
+    added: '2026-11-30'
+  T0827:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf417-12345670]
+    added: '2026-11-30'
+  T0828:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf417-012345678905]
+    added: '2026-11-30'
+  T0829:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf417-4006381333931]
+    added: '2026-11-30'
+  T0830:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf417-10012345678902]
+    added: '2026-11-30'
+  T0831:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf417-96385074]
+    added: '2026-11-30'
+  T0832:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf_417-12345670]
+    added: '2026-11-30'
+  T0833:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf_417-012345678905]
+    added: '2026-11-30'
+  T0834:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf_417-4006381333931]
+    added: '2026-11-30'
+  T0835:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf_417-10012345678902]
+    added: '2026-11-30'
+  T0836:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[pdf_417-96385074]
+    added: '2026-11-30'
+  T0837:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[CODE_128-12345670]
+    added: '2026-11-30'
+  T0838:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[CODE_128-012345678905]
+    added: '2026-11-30'
+  T0839:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[CODE_128-4006381333931]
+    added: '2026-11-30'
+  T0840:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[CODE_128-10012345678902]
+    added: '2026-11-30'
+  T0841:
+    key: server:tests/test_full_check_045.py::test_no_length_is_a_gtin_in_a_non_product_symbology[CODE_128-96385074]
+    added: '2026-11-30'
+  T0842:
+    key: server:tests/test_full_check_045.py::test_code_128_number_with_a_valid_check_digit_never_goes_online
+    added: '2026-11-30'
+  T0843:
+    key: server:tests/test_full_check_045.py::test_read_only_service_history_has_no_costs
+    added: '2026-11-30'
+  T0844:
+    key: server:tests/test_replenishment.py::test_read_only_restock_estimate_does_not_reveal_the_price_paid
     added: '2026-11-30'
