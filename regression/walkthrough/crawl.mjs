@@ -59,6 +59,27 @@ async function readMenu(page, mobile) {
   return [{ group: "Bottom bar", items: bar }, ...sheet];
 }
 
+// Hide (true) or restore (false) .bottomnav and any other position: fixed bar along the bottom edge.
+const HIDE_BOTTOM_BARS = (hide) => {
+  if (!hide) {
+    document.querySelectorAll("[data-qc-hidden]").forEach((el) => {
+      el.style.visibility = el.dataset.qcHidden === "-" ? "" : el.dataset.qcHidden;
+      delete el.dataset.qcHidden;
+    });
+    return;
+  }
+  const bars = [...document.querySelectorAll("body *")].filter((el) => {
+    if (el.matches(".bottomnav")) return true;
+    if (getComputedStyle(el).position !== "fixed") return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.height < window.innerHeight / 2 && r.bottom >= window.innerHeight - 2;
+  });
+  for (const el of bars) {
+    el.dataset.qcHidden = el.style.visibility || "-";
+    el.style.visibility = "hidden";
+  }
+};
+
 // Measurements taken inside the page.
 const MEASURE = (mobile) => {
   const vw = window.innerWidth;
@@ -159,7 +180,11 @@ async function crawl(role, headers, w) {
       if (refused.length) why.push("refused: " + [...new Set(refused)].join(", "));
       rec.refused = why.length ? why.join("; ") : "";
       rec.shot = `${role}-${w.name}-${slug(t.pattern)}.png`;
+      // A full-page shot would paint fixed bottom bars (.bottomnav and the like) in the middle of a
+      // tall phone page, over the content: hide them for the shot, then put them back.
+      if (w.mobile) await p.evaluate(HIDE_BOTTOM_BARS, true);
       await p.screenshot({ path: `${job.shots}/${rec.shot}`, fullPage: true });
+      if (w.mobile) await p.evaluate(HIDE_BOTTOM_BARS, false);
     } catch (e) {
       rec.refused = "did not load: " + e.message.split("\n")[0];
       rec.console = consoleErr;
