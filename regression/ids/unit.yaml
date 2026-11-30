@@ -2241,7 +2241,7 @@ ids:
     key: server:tests/test_full_check_045.py::test_stored_username_does_not_match_without_this_requests_username
     added: '2026-11-30'
   T0746:
-    key: server:tests/test_full_check_045.py::test_upgrade_clears_old_usernames_and_marks_customer_history
+    key: server:tests/test_full_check_045.py::test_upgrade_marks_customer_history_and_keeps_usernames
     added: '2026-11-30'
   T0747:
     key: server:tests/test_full_check_045.py::test_own_automatic_role_uses_the_same_username_rule_as_resolve_actor

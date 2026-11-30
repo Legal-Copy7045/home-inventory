@@ -17,6 +17,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import privacy
 from ..models import (
     EquipmentProfile,
     Item,
@@ -210,12 +211,15 @@ def equipment_parts(db: Session, item: Item, within_days: int = 30, today: date 
 
 
 def costs(db: Session, item_id: int) -> dict[str, Any]:
+    """What maintenance has cost; the amounts are value, so null for read-only people."""
     labor = parts = Decimal(0)
     n = 0
     for e in db.scalars(select(ServiceEvent).where(ServiceEvent.item_id == item_id, ServiceEvent.deleted_at.is_(None))):
         labor += e.labor_cost or 0
         parts += sum((p.quantity * (p.unit_cost or 0) for p in e.parts), Decimal(0))
         n += 1
+    if not privacy.can_view_value(db):
+        return {"services": n, "labor": None, "parts": None, "total": None}
     return {"services": n, "labor": float(labor), "parts": float(parts), "total": float(labor + parts)}
 
 
@@ -248,7 +252,8 @@ def report(db: Session, kind: str, days: int = 30, since: date | None = None, to
             out["item"] = {"id": e.item_id, "name": (e.snapshot or {}).get("item_name")}
             rows.append(out)
         total = sum((x["labor_cost"] or 0) + (x["parts_cost"] or 0) for x in rows)
-        return {"kind": kind, "since": since.isoformat(), "events": rows, "total_cost": round(total, 2)}
+        return {"kind": kind, "since": since.isoformat(), "events": rows,
+                "total_cost": round(total, 2) if privacy.can_view_value(db) else None}
     if kind == "consolidated":
         return {"kind": kind, "equipment": equipment_list(db, today=today)}
     raise ValueError(kind)

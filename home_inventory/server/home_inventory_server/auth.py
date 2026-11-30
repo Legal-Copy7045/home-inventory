@@ -81,9 +81,10 @@ class Actor:
     # automations need, but never sees customer information and can't
     # administer.
     contextless: bool = False
-    # Whether resolve_actor matched admin_users/read_only_users by username for
-    # this request (a username it could trust); role checks that redo the
-    # automatic role, such as set_user_role, use the same rule.
+    # Whether resolve_actor matched admin_users by username for this request
+    # (a username confirmed on this request; read_only_users always matches
+    # it); role checks that redo the automatic role, such as set_user_role,
+    # use the same rule.
     match_username: bool = True
 
     def can(self, needed: Role) -> bool:
@@ -232,8 +233,10 @@ def _ws_call(settings: Settings, message: dict[str, Any]) -> Any:
 
 
 def effective_role(user: User, settings: Settings, *, match_username: bool = True) -> Role:
-    """``match_username=False`` matches ``admin_users``/``read_only_users`` by
-    Home Assistant user id only (a username the App couldn't confirm)."""
+    """``match_username=False`` matches ``admin_users`` by Home Assistant user
+    id only (a username the App couldn't confirm on this request).
+    ``read_only_users`` only restricts, so it always matches the stored
+    username too."""
     if user.role_override is not None:
         return user.role_override
     return automatic_role(user, settings, match_username=match_username)
@@ -243,7 +246,9 @@ def automatic_role(user: User, settings: Settings, *, match_username: bool = Tru
     """The role without an administrator's override ("automatic" in the app)."""
     if user.ha_is_admin or _listed(user, settings.admin_users, match_username=match_username):
         return Role.admin
-    if _listed(user, settings.read_only_users, match_username=match_username):
+    # A username can only ever restrict unless it was confirmed on this
+    # request: read_only_users always matches the stored one as well.
+    if _listed(user, settings.read_only_users):
         return Role.read_only
     return Role(settings.default_role)
 
@@ -453,18 +458,21 @@ def resolve_actor(request: Request, db: Session) -> Actor:
             # token alone can't make someone an administrator or match them to
             # admin_users/read_only_users.  The forwarded values only count when
             # Home Assistant can't be asked at all (Container/Core without
-            # HINV_HA_URL/TOKEN).  Unknown during an outage: stored values stay.
+            # HINV_HA_URL/TOKEN).  Unknown during an outage: the stored admin
+            # flag stays.
             directory = state.admin_directory
             is_admin = directory.is_admin(ha_id)
             if getattr(directory, "configured", False) or is_admin is not None:
                 username = directory.username(ha_id) if is_admin is not None else None
-                # During an outage the stored username (set by Ingress or by Home
-                # Assistant's own answer) still counts, so roles don't flip.
-                match_username = username is not None or is_admin is None
+                # Only a username Home Assistant confirmed on this request can
+                # grant admin_users; during an outage a stored one can't (it
+                # still matches read_only_users, which only restricts).
+                match_username = username is not None
             else:
                 username = _header(request, "X-Remote-User-Name")
-                # Only a username this request sent counts, never one stored
-                # earlier (a pre-0.45.0 integration sent display names here).
+                # Only a username this request sent can grant admin_users, never
+                # one stored earlier (a pre-0.45.0 integration sent display names
+                # here); a stored one still matches read_only_users.
                 match_username = username is not None
                 admin_hdr = _header(request, "X-Remote-User-Is-Admin")
                 if admin_hdr is not None:

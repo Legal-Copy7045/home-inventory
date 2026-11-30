@@ -23,7 +23,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import audit
+from .. import audit, privacy
 from ..auth import Actor
 from ..events import queue_event
 from ..models import (
@@ -185,7 +185,11 @@ def product_row(db: Session, product: Product, settings: dict[str, str], open_it
     suggestion = suggested_quantity(stock, product.min_quantity, target, prof.reorder_quantity if prof else None,
                                     src.pack_size if src else 1)
     listed = open_items.get(product.id, [])
-    price = src.estimated_price if src and src.estimated_price is not None else (prof.last_price if prof else None)
+    price = src.estimated_price if src and src.estimated_price is not None else None
+    # The price paid is value: read-only people don't get it, nor what it
+    # would let them work out (estimated_cost / suggested_quantity).
+    if price is None and prof and privacy.can_view_value(db):
+        price = prof.last_price
     return {
         "product_id": product.id,
         "item_id": _first_item_id(db, product.id),

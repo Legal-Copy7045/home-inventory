@@ -44,8 +44,11 @@ A menu grouped by when you need things, fewer separate pages, and the fixes from
   listed in `admin_users` by username isn't refused on the API port.
 
 ### Security
-- Role lists (`admin_users`, `read_only_users`) match a username only when Home Assistant confirms it; a display name
-  is never sent as a username, and a user id Home Assistant doesn't list is not an administrator.
+- Role lists: `admin_users` matches a username only when it is confirmed on the same request (by Home Assistant, or
+  without Home Assistant access by the integration's own header), also not from a stored username during a Home
+  Assistant outage; `read_only_users` always matches the stored username too, so voice and service calls that send
+  only the user id keep a read-only person read-only. A display name is never sent as a username, and a user id Home
+  Assistant doesn't list is not an administrator.
 - An administrator can't remove their own admin role by setting it to automatic.
 - Request bodies refuse unknown fields; a contextless "customer-message" request opens only one repair job; quick
   photos count against the per-user AI limit.
@@ -58,18 +61,20 @@ A menu grouped by when you need things, fewer separate pages, and the fixes from
   test harness is pinned, and Dependabot watches the App's base image.
 - Version headings in the changelogs must match the whole version.
 - Read-only users no longer receive recorded value anywhere: item prices and AI value estimates are left out of every
-  item, prices out of history entries, and prices, values, estimates and totals out of the inventory report and its
-  CSV and Excel files (which drop those columns for them). Sorting by value gives them name order; the warranty claim
+  item, prices out of history entries, the last price paid out of restock estimates, part prices, labour and totals
+  out of maintenance history, and prices, values, estimates and totals out of the inventory report and its CSV and
+  Excel files (which drop those columns for them). Sorting by value gives them name order; the warranty claim
   pack and "worth fixing?" need the member role.
-- Usernames stored before 0.45.0, which the old integration may have filled with a display name, are cleared once
-  (database migration 0019); on the API port without Home Assistant access, only a username sent with the request
-  itself counts.
-- History entries and inventory-check results about customer equipment are marked when written (and on upgrade), so
+- Usernames stored before 0.45.0, which the old integration may have filled with a display name, are kept: a stored
+  username can no longer grant a role, only restrict one.
+- History entries and inventory-check results about customer equipment are marked when written (and on upgrade, by
+  database migration 0019, including check results for equipment already deleted that a marked entry names), so
   read-only users and requests without a user don't see them after the item is permanently deleted.
 - Photos and documents are only shown inline with the types the App stores; anything else is a download. Restoring a
   backup refuses photo or document records with another type or a stored name the App wouldn't have chosen.
 - The voice answer to "what's lent out?" (and its notification) leaves out customer equipment.
-- A 6-, 7- or 11-digit code read from a Code 128, QR or other non-product barcode is no longer looked up online.
+- A number read from a Code 128, QR or other non-product barcode is no longer looked up online, whatever its length;
+  a short UPC typed into the scanner by hand still is.
 - Each page of a checklist PDF counts against the per-user AI limit, and so does a web-link import's AI fallback.
 
 ## [0.44.1] - 2026-11-29

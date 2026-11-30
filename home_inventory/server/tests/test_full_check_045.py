@@ -110,7 +110,7 @@ def test_stored_username_does_not_match_without_this_requests_username(env):
     assert _api_user(env, "u-alex").ok("get", "/api/v1/me")["role"] == "member"
 
 
-def test_upgrade_clears_old_usernames_and_marks_customer_history(tmp_path):
+def test_upgrade_marks_customer_history_and_keeps_usernames(tmp_path):
     from alembic import command
     from sqlalchemy import text
 
@@ -133,20 +133,120 @@ def test_upgrade_clears_old_usernames_and_marks_customer_history(tmp_path):
         c.execute(text("INSERT INTO items (id, product_id, quantity, status, created_at, updated_at) VALUES "
                        "(1, 1, 1, 'stored', :t, :t), (2, 2, 1, 'stored', :t, :t)"), {"t": t})
         c.execute(text("INSERT INTO item_owners (item_id, customer_id, since) VALUES (1, 1, '2026-11-01')"))
-        ev = "INSERT INTO history_events (ts, action, entity_type, entity_id, summary) VALUES (:t, :a, :e, :i, 'x')"
-        for a, e, i in [("created", "item", 1), ("created", "item", 2), ("updated", "product", 1),
-                        ("owner_set", "item", 9), ("purged", "item", 9), ("created", "item", 9)]:
-            c.execute(text(ev), {"t": t, "a": a, "e": e, "i": i})
+        ev = "INSERT INTO history_events (ts, action, entity_type, entity_id, summary) VALUES (:t, :a, :e, :i, :s)"
+        for a, e, i, summary in [
+                ("created", "item", 1, "x"), ("created", "item", 2, "x"), ("updated", "product", 1, "x"),
+                ("owner_set", "item", 9, "Pats hedge trimmer belongs to customer Pat Lakeview"),
+                ("purged", "item", 9, "Permanently deleted Pats hedge trimmer"), ("created", "item", 9, "x"),
+                ("repair_opened", "item", 10, "R-0001: Pats old mower received from Pat Lakeview"),
+                ("purged", "item", 10, "Permanently deleted Pats old mower"),
+                ("purged", "item", 11, "Permanently deleted Gone thing")]:
+            c.execute(text(ev), {"t": t, "a": a, "e": e, "i": i, "s": summary})
+        # Inventory-check entries; items 9, 10 and 11 were permanently deleted (item_id NULL).
+        c.execute(text("INSERT INTO verification_sessions (id, scope_type, scope_id, scope_label, started_at) "
+                       "VALUES (1, 'location', 1, 'Shed', :t)"), {"t": t})
+        for item_id, name in [(1, "Pats chainsaw"), (2, "Rake"), (None, "Pats hedge trimmer"),
+                              (None, "Pats old mower"), (None, "Gone thing")]:
+            c.execute(text("INSERT INTO verification_entries (session_id, item_id, item_name, result, checked_at) "
+                           "VALUES (1, :i, :n, 'present', :t)"), {"i": item_id, "n": name, "t": t})
     run_migrations(db.engine, None, None)
     with db.engine.connect() as c:
         users = dict(c.execute(text("SELECT ha_user_id, username FROM users")).fetchall())
         flags = {(a, e, i): bool(f) for a, e, i, f in c.execute(text(
             "SELECT action, entity_type, entity_id, customer FROM history_events"))}
+        checks = {n: bool(f) for n, f in c.execute(text("SELECT item_name, customer FROM verification_entries"))}
     db.dispose()
-    assert users == {"u-alex": None, "integration": "integration"}
+    # A stored username no longer grants a role on its own, so it is kept.
+    assert users == {"u-alex": "morgan", "integration": "integration"}
     assert flags == {("created", "item", 1): True, ("created", "item", 2): False, ("updated", "product", 1): True,
                      # Item 9 was purged, but its owner_set entry says it was customer equipment.
-                     ("owner_set", "item", 9): True, ("purged", "item", 9): True, ("created", "item", 9): True}
+                     ("owner_set", "item", 9): True, ("purged", "item", 9): True, ("created", "item", 9): True,
+                     ("repair_opened", "item", 10): True, ("purged", "item", 10): True,
+                     ("purged", "item", 11): False}
+    # FIX-003: entries for deleted items are marked when a marked entry names the item.
+    assert checks == {"Pats chainsaw": True, "Rake": False, "Pats hedge trimmer": True, "Pats old mower": True,
+                      "Gone thing": False}
+
+
+def test_read_only_username_still_restricts_on_id_only_requests(env):
+    """FIX-001: no directory; the username header once, then voice/service calls with the id only."""
+    env.settings.read_only_users.append("jordan")
+    jordan = _api_user(env, "u-jordan", **{"X-Remote-User-Name": "jordan"})
+    assert jordan.ok("get", "/api/v1/me")["role"] == "read_only"
+    assert jordan.post("/api/v1/locations", json={"name": "Attic"}).status_code == 403
+    bare = _api_user(env, "u-jordan")
+    me = bare.ok("get", "/api/v1/me")
+    assert me["role"] == "read_only" and me["can_edit"] is False
+    assert bare.post("/api/v1/locations", json={"name": "Attic"}).status_code == 403
+    assert "Attic" not in str(env.admin.ok("get", "/api/v1/locations"))
+
+
+def _flaky_ha_env(tmp_path, monkeypatch, users, **settings):
+    """Home Assistant can be asked, and can go down (``state["down"]``)."""
+    from home_inventory_server import auth as auth_mod
+
+    state = {"down": False}
+
+    def fake_ws(_settings, message):
+        if state["down"]:
+            raise RuntimeError("Home Assistant is down")
+        return list(users)
+
+    monkeypatch.setattr(auth_mod, "_ws_call", fake_ws)
+    e = Env(tmp_path, supervisor_token="sup", **settings)
+
+    def go_down():
+        state["down"] = True
+        e.state.admin_directory._fetched = None  # read again now
+
+    return e, go_down
+
+
+def test_stored_admin_username_does_not_make_id_only_requests_admin(env):
+    """FIX-001/FIX-007, no directory: a username stored from an earlier request never grants admin."""
+    env.settings.admin_users.append("morgan")
+    assert _api_user(env, "u-morgan", **{"X-Remote-User-Name": "morgan"}).ok("get", "/api/v1/me")["role"] == "admin"
+    bare = _api_user(env, "u-morgan")
+    assert bare.ok("get", "/api/v1/me")["role"] == "member"
+    assert bare.get("/api/v1/users").status_code == 403
+
+
+def test_stored_admin_username_does_not_grant_admin_during_an_outage(tmp_path, monkeypatch):
+    """FIX-001/FIX-007, directory configured: during an outage only the stored admin flag counts."""
+    users = [{"id": "u-admin", "name": "Alex Admin", "username": "alex", "is_owner": True},
+             {"id": "u-morgan", "name": "Morgan", "username": "morgan"},
+             {"id": "u-jordan", "name": "Jordan", "username": "jordan"},
+             {"id": "u-sam", "name": "Sam", "username": "sam", "group_ids": ["system-admin"]}]
+    e, go_down = _flaky_ha_env(tmp_path, monkeypatch, users, admin_users=["morgan"], read_only_users=["jordan"])
+    assert _api_user(e, "u-morgan").ok("get", "/api/v1/me")["role"] == "admin"  # Home Assistant confirms "morgan"
+    assert _api_user(e, "u-jordan").ok("get", "/api/v1/me")["role"] == "read_only"
+    assert _api_user(e, "u-sam").ok("get", "/api/v1/me")["role"] == "admin"  # a Home Assistant administrator
+    go_down()
+    assert _api_user(e, "u-morgan").ok("get", "/api/v1/me")["role"] == "member"
+    # ...even when the request forwards the username.
+    assert _api_user(e, "u-morgan", **{"X-Remote-User-Name": "morgan"}).ok("get", "/api/v1/me")["role"] == "member"
+    # The stored username still restricts, and the stored admin flag still counts.
+    jordan = _api_user(e, "u-jordan")
+    assert jordan.ok("get", "/api/v1/me")["role"] == "read_only"
+    assert jordan.post("/api/v1/locations", json={"name": "Attic"}).status_code == 403
+    assert _api_user(e, "u-sam").ok("get", "/api/v1/me")["role"] == "admin"
+
+
+def test_own_automatic_role_check_agrees_with_resolve_actor_during_an_outage(tmp_path, monkeypatch):
+    """FIX-001: set_user_role's own-role check uses the same rule as resolve_actor."""
+    users = [{"id": "u-admin", "name": "Alex Admin", "username": "alex", "is_owner": True},
+             {"id": "u-morgan", "name": "Morgan", "username": "morgan"}]
+    e, go_down = _flaky_ha_env(tmp_path, monkeypatch, users, admin_users=["morgan"])
+    morgan = _api_user(e, "u-morgan")
+    me = morgan.ok("get", "/api/v1/me")
+    assert me["role"] == "admin"
+    morgan.ok("patch", f"/api/v1/users/{me['id']}", json={"role": None})  # automatic keeps admin
+    e.admin.ok("patch", f"/api/v1/users/{me['id']}", json={"role": "admin"})
+    go_down()
+    # During the outage "morgan" isn't confirmed: automatic would be member, so it's refused.
+    assert morgan.ok("get", "/api/v1/me")["role"] == "admin"  # the override
+    assert morgan.patch(f"/api/v1/users/{me['id']}", json={"role": None}).status_code == 409
+    assert morgan.ok("get", "/api/v1/me")["role"] == "admin"
 
 
 def test_own_automatic_role_uses_the_same_username_rule_as_resolve_actor(env):
@@ -219,6 +319,20 @@ def test_inventory_check_hides_customer_equipment_names(env):
     u.ok("delete", f"/api/v1/trash/items/{eq['id']}")
     assert "secret" not in str(v.ok("get", f"/api/v1/verifications/{s['id']}"))
     assert "secret" not in str(v.ok("get", "/api/v1/verifications"))
+
+
+def test_inventory_check_entry_of_a_deleted_household_item_stays_visible(env):
+    """FIX-003: only marked entries without an item are hidden from read-only users."""
+    u = env.admin
+    garage, shed = u.location("Garage"), u.location("Shed")
+    u.item("Wheelbarrow", location_id=garage["id"])
+    ladder = u.item("Step ladder", location_id=shed["id"])
+    s = u.ok("post", "/api/v1/verifications", json={"location_id": garage["id"]}, expected=201)
+    u.ok("post", f"/api/v1/verifications/{s['id']}/found-here", json={"item_id": ladder["id"], "move": False})
+    u.ok("delete", f"/api/v1/items/{ladder['id']}")
+    u.ok("delete", f"/api/v1/trash/items/{ladder['id']}")
+    v = _viewer(env)
+    assert "Step ladder" in str(v.ok("get", f"/api/v1/verifications/{s['id']}"))
 
 
 # ---------------------------------------------------------------------------
@@ -314,6 +428,47 @@ def test_code_128_serial_never_goes_online(tmp_path):
     e.state.db.dispose()
 
 
+@pytest.mark.parametrize("hint", ["manual", "unknown", "MANUAL", "rss_14", ""])
+def test_typed_or_unknown_hint_counts_as_no_hint(hint):
+    """FIX-004: a number typed into the scanner ("manual") is read like one with no symbology."""
+    from home_inventory_server.services import gtin
+
+    assert gtin.parse("425261", hint).gtin14 == gtin.parse("425261", None).gtin14 == "00042100005264"
+    assert gtin.parse("03600029145", hint).gtin14 == "00036000291452"
+
+
+def test_typed_short_upc_is_looked_up(tmp_path):
+    """FIX-004: Scanner.tsx sends format "manual" for a typed number."""
+    calls = []
+    e = Env(tmp_path, barcode_providers=[("fake", lambda code, timeout: calls.append(code))])
+    e.admin.ok("post", "/api/v1/barcode/lookup", json={"code": "425261", "format": "manual"})
+    e.admin.ok("post", "/api/v1/barcode/lookup", json={"code": "03600029145", "format": "manual"})
+    assert "0042100005264" in calls and "0036000291452" in calls
+    e.state.db.dispose()
+
+
+@pytest.mark.parametrize("code", ["12345670", "012345678905", "4006381333931", "10012345678902", "96385074"])
+@pytest.mark.parametrize("fmt", ["code_128", "code_39", "code_93", "codabar", "qr_code", "data_matrix", "aztec",
+                                 "pdf417", "pdf_417", "CODE_128"])
+def test_no_length_is_a_gtin_in_a_non_product_symbology(code, fmt):
+    """FIX-005: a serial number whose last digit happens to be a valid check digit stays at home."""
+    from home_inventory_server.services import gtin
+
+    assert gtin.is_valid_gs1(code)
+    bc = gtin.parse(code, fmt)
+    assert bc.gtin14 is None and bc.symbology == "other"
+    assert gtin.parse(code, None).gtin14 is not None  # the same number, typed or from a product barcode
+
+
+def test_code_128_number_with_a_valid_check_digit_never_goes_online(tmp_path):
+    calls = []
+    e = Env(tmp_path, barcode_providers=[("fake", lambda code, timeout: calls.append(code))])
+    e.admin.ok("post", "/api/v1/barcode/lookup", json={"code": "12345670", "format": "code_128"})
+    e.admin.ok("post", "/api/v1/barcode/lookup", json={"code": "4006381333931", "format": "qr_code"})
+    assert calls == []
+    e.state.db.dispose()
+
+
 # ---------------------------------------------------------------------------
 # SEC-007: every AI request counts against the person's AI limit
 
@@ -397,3 +552,46 @@ def test_read_only_dashboard_is_not_much_slower_than_an_administrators(env):
 
     admin, viewer = best(u), best(v)
     assert viewer < max(admin * 6, 0.25), (admin, viewer)
+
+
+# ---------------------------------------------------------------------------
+# FIX-006: what service work cost is value too
+
+
+def test_read_only_service_history_has_no_costs(tmp_path):
+    import pypdf
+
+    env = Env(tmp_path, read_only_users=["casey"])
+    u = env.admin
+    mower = u.item("Lakeview push mower")
+    u.ok("put", f"/api/v1/items/{mower['id']}/equipment", json={"preset": "lawn_mower", "current_hours": 10})
+    filt = u.item("Mower air filter", quantity=3, purchase_price="12.00")
+    u.ok("post", f"/api/v1/items/{mower['id']}/service-events", json={
+        "title": "New air filter", "labor_cost": "30.00",
+        "parts": [{"description": "Air filter", "item_id": filt["id"], "quantity": "1", "deduct_stock": True},
+                  {"description": "Spark plug", "quantity": "2", "unit_cost": "4.50"}]}, expected=201)
+    full = u.ok("get", f"/api/v1/items/{mower['id']}/maintenance")["history"][0]
+    assert [p["unit_cost"] for p in full["parts"]] == [12.0, 4.5]
+    assert full["parts_cost"] == 21.0 and full["labor_cost"] == 30.0
+    assert u.ok("get", f"/api/v1/equipment/{mower['id']}")["costs"] == {"services": 1, "labor": 30.0, "parts": 21.0, "total": 51.0}
+    assert u.ok("get", "/api/v1/maintenance/reports/history")["total_cost"] == 51.0
+
+    ro = env.user("u-casey", "Casey Lakeview")
+    assert ro.ok("get", "/api/v1/me")["role"] == "read_only"
+    hist = ro.ok("get", f"/api/v1/items/{mower['id']}/maintenance")["history"][0]
+    assert [p["unit_cost"] for p in hist["parts"]] == [None, None]
+    assert hist["parts_cost"] is None and hist["labor_cost"] is None
+    assert [p["description"] for p in hist["parts"]] == ["Air filter", "Spark plug"]  # the work itself is shown
+    hub = ro.ok("get", f"/api/v1/equipment/{mower['id']}")
+    assert hub["costs"] == {"services": 1, "labor": None, "parts": None, "total": None}
+    assert all(e["parts_cost"] is None and e["labor_cost"] is None for e in hub["recent"])
+    assert hub["last_completed"]["parts"][0]["unit_cost"] is None
+    rep = ro.ok("get", "/api/v1/maintenance/reports/history")
+    assert rep["total_cost"] is None and rep["events"][0]["parts_cost"] is None
+    dash = ro.ok("get", "/api/v1/maintenance/dashboard")
+    assert all(e["labor_cost"] is None and e["parts_cost"] is None for e in dash["recent"])
+    for body in (hist, hub, rep, dash):
+        assert "12.0" not in str(body) and "4.5" not in str(body) and "30.0" not in str(body)
+    pdf = ro.ok("get", f"/api/v1/items/{mower['id']}/service-history.pdf").content
+    text = "".join(page.extract_text() for page in pypdf.PdfReader(io.BytesIO(pdf)).pages)
+    assert "New air filter" in text and "12.00" not in text and "12.0" not in text and "30.00" not in text

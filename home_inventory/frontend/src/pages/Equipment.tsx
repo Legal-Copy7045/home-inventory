@@ -29,7 +29,7 @@ interface Overview {
   summary: { overdue: number; due_soon: number; tasks: number; attention: Attention; next: EquipmentRow["next"] };
   upcoming: MaintTask[]; last_completed: ServiceEntry | null; recent: ServiceEntry[];
   plan: { state: PlanState; manuals: ManualFile[]; applied_reading_id: number | null; needs_review: number };
-  parts: PartLine[]; costs: { services: number; labor: number; parts: number; total: number };
+  parts: PartLine[]; costs: { services: number; labor: number | null; parts: number | null; total: number | null };
   warranty: { expires: string; active: boolean; days_left: number } | null; entities: LinkedEntity[];
 }
 interface LinkedEntity {
@@ -323,7 +323,9 @@ export function EquipmentPage() {
           {o.warranty && <div><b>Warranty</b><div style={{ color: o.warranty.active ? undefined : "var(--muted)" }}>{o.warranty.active ? `Until ${fmtDate(o.warranty.expires)} (${o.warranty.days_left} days)` : `Ended ${fmtDate(o.warranty.expires)}`}</div></div>}
           {engine && <div><b>Engine</b><div>{engine}{p.engine_serial ? ` · ${p.engine_serial}` : ""}</div></div>}
           {p.fuel_type && <div><b>Fuel</b><div>{p.fuel_type}</div></div>}
-          <div><b>Maintenance spent</b><div>{money(o.costs.total, me.app.currency) || "—"} over {o.costs.services} service{o.costs.services === 1 ? "" : "s"}</div></div>
+          {o.costs.total === null
+            ? <div><b>Maintenance</b><div>{o.costs.services} service{o.costs.services === 1 ? "" : "s"}</div></div>
+            : <div><b>Maintenance spent</b><div>{money(o.costs.total, me.app.currency) || "—"} over {o.costs.services} service{o.costs.services === 1 ? "" : "s"}</div></div>}
         </div>
         <div style={{ marginTop: 10 }}>
           <div className="row between"><b>Home Assistant</b>{edit && <button className="btn small ghost" onClick={() => setSheet({ kind: "entity" })}>Link an entity</button>}</div>
@@ -583,7 +585,7 @@ export function MaintenanceReportsPage() {
   const kind = (params.get("kind") as ReportKind) || "overdue";
   const days = Number(params.get("days") || 30);
   const me = useMe();
-  const rep = useApi(() => api.get<{ tasks?: MaintTask[]; events?: (ServiceEntry & { item: { id: number; name: string } })[]; total_cost?: number; equipment?: EquipmentRow[] }>(
+  const rep = useApi(() => api.get<{ tasks?: MaintTask[]; events?: (ServiceEntry & { item: { id: number; name: string } })[]; total_cost?: number | null; equipment?: EquipmentRow[] }>(
     `maintenance/reports/${kind}`, kind === "upcoming" ? { days } : undefined), [kind, days]);
   const set = (k: string, v: string) => { const p = new URLSearchParams(params); p.set(k, v); setParams(p, { replace: true }); };
   const titles: Record<ReportKind, string> = { overdue: "Overdue", upcoming: "Upcoming", history: "History", consolidated: "All equipment" };
@@ -612,7 +614,8 @@ export function MaintenanceReportsPage() {
                     {(e.labor_cost || e.parts_cost) ? ` · ${money((e.labor_cost || 0) + (e.parts_cost || 0), e.currency || me.app.currency)}` : ""}</div>
                   {e.parts.length > 0 && <div className="s">Parts: {e.parts.map((p) => `${p.description}${p.quantity !== 1 ? ` ×${p.quantity}` : ""}`).join(", ")}</div>}
                 </div></li>))}</ul>
-              <div style={{ padding: 12 }}><b>Total: {money(rep.data.total_cost || 0, me.app.currency)}</b></div>
+              {rep.data.total_cost !== null && rep.data.total_cost !== undefined
+                && <div style={{ padding: 12 }}><b>Total: {money(rep.data.total_cost, me.app.currency)}</b></div>}
             </>
           ) : <Empty>No maintenance recorded in the last year.</Empty>
         ) : kind === "consolidated" ? (
