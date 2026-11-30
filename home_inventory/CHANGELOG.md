@@ -2,10 +2,11 @@
 
 ## 0.45.0
 
-- **A simpler menu**, grouped by when you need things: **Do now**, **Find**, **Look after** and **Set up**. Prefer the old one? An administrator can switch back in Settings → Menu.
+- **A simpler menu**, grouped by when you need things: **Do now**, **Find**, **Look after**, **Reports & history** and **Set up**. On a phone every section of More starts open. Prefer the old one? An administrator can switch back in Settings → Menu.
 - **Fewer pages**: Quick photos includes To sort & finish, **Labels & tags** has Print labels and NFC tags, and **Clean-up** has Possible duplicates and Recently deleted.
 - **Read-only users** see a shorter menu and no recorded values.
 - Fixes: the phone Add sheet closes when you pick something, Loans has a "Lend an item" button, and a start-up problem offers "Try again".
+- Clearer screens: Restock buttons say "Add 2", Labels & tags keeps Create PDF in reach, Cancel job asks first, and read-only users no longer see tasks they can't do.
 - Security fixes from an independent review, including stricter checks on who is an administrator and on web links.
 - From a second full check: read-only users no longer see prices or values anywhere (items, history, the inventory report and its files) and load pages quickly again; customer equipment stays out of the activity history, inventory checks and the "what's lent out?" voice answer even after it's deleted; restored backups can only hold photos and PDFs; short serial numbers in non-product barcodes stay at home. The database is updated on start (usernames saved by older versions are read again from Home Assistant).
 

@@ -12,19 +12,32 @@ A menu grouped by when you need things, fewer separate pages, and the fixes from
 ### Changed
 - **Menu by moment of use**: Home, Needs attention, Add item and Scan at the top, then **Do now** (Quick photos,
   Put-away route, Check inventory), **Find** (Items, Containers, Locations, Kits, Visual maps), **Look after**
-  (Equipment & repairs, Restock & shopping, Loans & borrowed) and **Set up** (Labels & tags, Reports, Categories,
-  Activity history, Clean-up, Settings). An administrator can bring back the previous menu in Settings → Menu.
+  (Equipment & repairs, Restock & shopping, Loans & borrowed), **Reports & history** (Reports, Activity history) and
+  **Set up** (Labels & tags, Categories, Clean-up, Settings). An administrator can bring back the previous menu in
+  Settings → Menu. On a phone, every section of the More sheet starts open unless you fold it; on a desktop, the
+  sidebar shows a shadow at its bottom edge while there is more to scroll.
 - **Fewer pages**: Quick photos now holds To sort & finish; Print labels and NFC tags are one **Labels & tags** page;
   Possible duplicates and Recently deleted are one **Clean-up** page. Old links still open the same pages.
 - **Read-only users** no longer see Labels & tags, To sort & finish, Check inventory or Settings in the menu, and the
   App no longer sends them recorded values.
 - Restock & shopping tabs are named "Running low" and "Parts needed".
+- Clearer names: the Restock buttons read "Add 2" (and say what they add to screen readers), the item page's restock
+  "Settings" is "Restock levels", members' Settings is "Account & about", read-only users' Equipment & repairs is
+  "Equipment & maintenance", and a location or map page is titled "Location" or "Map". Read-only users find Categories
+  under Find. Scan has a page heading, and the container page counts "3 items (380 pieces)".
+- Reports groups Maintenance reports, Season mode and the Maintenance plan under one "Maintenance" heading.
+- Labels & tags keeps "N selected · Create PDF" at the bottom of the screen while you choose labels.
+- On a repair job, "Cancel job" sits on its own row below the status buttons and asks before it cancels.
 
 ### Fixed
 - On a phone, the Add and More sheets close when you pick an entry.
 - Loans & borrowed has a "Lend an item" button, a compact row with Returned at the side, and a hint when it's empty.
 - When the App doesn't answer at start-up, the page says so and offers "Try again" and "Go to Home".
 - A container's create form opens when "New container" is chosen from another page.
+- Read-only users no longer get "Places to check" and "Items to finish" in Needs attention (they can't do them), and a
+  check they can't start says so instead of spinning. A check in progress shows them who started it and when.
+- Quick photos has one "Take quick photos" button instead of two, and the container page one way to add an NFC tag.
+- Pages a read-only user can't open (customers, repair jobs) offer "Go to Home".
 - Pages a read-only user opens (Home, Needs attention, Items, statistics) load in a fraction of a second again
   instead of two to five: the customer-privacy filters are built once instead of for every database query.
 - Setting your own role to automatic is checked with the same username rule as your role itself, so an administrator
