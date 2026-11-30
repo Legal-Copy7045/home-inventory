@@ -81,8 +81,9 @@ def service_history(item_id: int, actor: Actor = Depends(current_actor), db: Ses
 
 
 @router.get("/items/{item_id}/worth-fixing")
-def worth_fixing(item_id: int, repair_cost: str, actor: Actor = Depends(current_actor),
+def worth_fixing(item_id: int, repair_cost: str, actor: Actor = Depends(require_member),
                  db: Session = Depends(get_db)):
+    """Members only: the answer states the price paid and the AI value estimate."""
     item = _get_or_404(db, Item, item_id)
     try:
         cost = Decimal(repair_cost.replace(",", "").strip())

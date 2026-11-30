@@ -83,25 +83,26 @@ class RateLimiter:
     """Sliding-window limits, e.g. ``{"ai": (20, 60)}`` = 20 calls per 60 s."""
 
     def __init__(self, limits: dict[str, tuple[int, float]]) -> None:
-        self.limits = limits
+        self.limits = dict(limits)  # its own copy: changing one limiter never changes the defaults
         self._hits: dict[tuple[int, str], deque[float]] = {}
         self._lock = threading.Lock()
 
-    def check(self, user_id: int, bucket: str) -> None:
+    def check(self, user_id: int, bucket: str, cost: int = 1) -> None:
+        """Count ``cost`` calls (e.g. one per PDF page read by AI), or refuse them all."""
         count, window = self.limits[bucket]
         now = time.monotonic()
         with self._lock:
             hits = self._hits.setdefault((user_id, bucket), deque())
             while hits and now - hits[0] >= window:
                 hits.popleft()
-            if len(hits) >= count:
-                retry = max(1, int(window - (now - hits[0])) + 1)
+            if len(hits) + max(cost, 1) > count:
+                retry = max(1, int(window - (now - hits[0])) + 1) if hits else int(window)
                 raise HTTPException(
                     status_code=429,
                     detail="Too many requests for this feature; please wait a moment and try again",
                     headers={"Retry-After": str(retry)},
                 )
-            hits.append(now)
+            hits.extend([now] * max(cost, 1))
 
 
 DEFAULT_RATE_LIMITS = {

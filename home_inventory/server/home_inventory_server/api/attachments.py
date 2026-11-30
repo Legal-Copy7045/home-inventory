@@ -22,7 +22,7 @@ from ..models import (
     LocationMap,
 )
 from ..services import inventory as inv
-from ..services.media import MediaError
+from ..services.media import SERVED_TYPES, MediaError
 from .routes import _get_or_404, _state
 
 _LOGGER = logging.getLogger(__name__)
@@ -124,7 +124,11 @@ def _attachment_file(request: Request, att: Attachment, thumb: bool) -> FileResp
     # no-store: photos and receipts aren't kept by browsers on shared devices (docs/security.md).
     headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
     disposition = "inline"
-    if att.mime_type == "application/pdf":
+    if mime not in SERVED_TYPES:
+        # Only a crafted backup can store another type: never render it here.
+        mime, disposition = "application/octet-stream", "attachment"
+        headers["Content-Security-Policy"] = "sandbox"
+    elif mime == "application/pdf":
         headers["Content-Security-Policy"] = "sandbox"
     name = att.original_name or f"attachment-{att.id}"
     return FileResponse(path, media_type=mime, headers=headers, filename=name, content_disposition_type=disposition)
@@ -168,8 +172,9 @@ def delete_attachment(attachment_id: int, request: Request, actor: Actor = Depen
 
 
 @router.get("/items/{item_id}/claim-pack.zip")
-def claim_pack(item_id: int, request: Request, actor: Actor = Depends(current_actor), db: Session = Depends(get_db)):
-    """Warranty claim pack: a summary PDF plus the item's documents and photos."""
+def claim_pack(item_id: int, request: Request, actor: Actor = Depends(require_member), db: Session = Depends(get_db)):
+    """Warranty claim pack: a summary PDF plus the item's documents and photos.
+    Members and administrators only: it states the price paid."""
     from ..models import Item
     from ..services import claim_pack as claim_svc
 

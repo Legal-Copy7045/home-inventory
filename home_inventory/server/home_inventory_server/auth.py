@@ -81,6 +81,10 @@ class Actor:
     # automations need, but never sees customer information and can't
     # administer.
     contextless: bool = False
+    # Whether resolve_actor matched admin_users/read_only_users by username for
+    # this request (a username it could trust); role checks that redo the
+    # automatic role, such as set_user_role, use the same rule.
+    match_username: bool = True
 
     def can(self, needed: Role) -> bool:
         return ROLE_RANK[self.role] >= ROLE_RANK[needed]
@@ -459,6 +463,9 @@ def resolve_actor(request: Request, db: Session) -> Actor:
                 match_username = username is not None or is_admin is None
             else:
                 username = _header(request, "X-Remote-User-Name")
+                # Only a username this request sent counts, never one stored
+                # earlier (a pre-0.45.0 integration sent display names here).
+                match_username = username is not None
                 admin_hdr = _header(request, "X-Remote-User-Is-Admin")
                 if admin_hdr is not None:
                     is_admin = admin_hdr.lower() in ("1", "true", "yes")
@@ -477,6 +484,9 @@ def resolve_actor(request: Request, db: Session) -> Actor:
     # never to contextless integration requests - except the integration's
     # own "repair ready" message, which needs the customer's contact.
     purpose = _header(request, "X-Home-Inventory-Purpose") if contextless else None
+    # Read-only people don't see what the household's things are worth; the
+    # integration's sensors (contextless, acting as no person) still do.
+    db.info["can_view_value"] = role is not Role.read_only or contextless
     db.info["can_view_customers"] = ROLE_RANK[role] >= ROLE_RANK[Role.member] and (
         not contextless or (purpose == "customer-message" and request.method == "GET"
                             and _SINGLE_REPAIR_JOB.fullmatch(request.url.path) is not None))
@@ -487,6 +497,7 @@ def resolve_actor(request: Request, db: Session) -> Actor:
         role=role,
         channel=channel,
         contextless=contextless,
+        match_username=match_username,
     )
 
 

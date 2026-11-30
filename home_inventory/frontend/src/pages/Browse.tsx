@@ -197,7 +197,7 @@ export function ItemsPage() {
           <option value="">Any status</option><option value="stored">In storage</option><option value="in_use">In use</option><option value="temporarily_relocated">Temporarily moved</option><option value="on_loan">Lent out</option><option value="missing">Missing</option>
         </select>
         <select value={sort} onChange={(e) => set("sort", e.target.value)} style={{ width: "auto", flex: 1 }}>
-          <option value="name">A–Z</option><option value="location">Location</option><option value="recent">Recently changed</option><option value="created">Newest</option><option value="value">Value</option><option value="warranty">Warranty end</option><option value="expiry">Expiry date</option>
+          <option value="name">A–Z</option><option value="location">Location</option><option value="recent">Recently changed</option><option value="created">Newest</option>{me.can_edit && <option value="value">Value</option>}<option value="warranty">Warranty end</option><option value="expiry">Expiry date</option>
         </select>
         <label className="check"><input type="checkbox" checked={loose} onChange={(e) => set("loose", e.target.checked ? "1" : "")} /> Loose only</label>
       </div>

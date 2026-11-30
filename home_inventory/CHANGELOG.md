@@ -7,6 +7,7 @@
 - **Read-only users** see a shorter menu and no recorded values.
 - Fixes: the phone Add sheet closes when you pick something, Loans has a "Lend an item" button, and a start-up problem offers "Try again".
 - Security fixes from an independent review, including stricter checks on who is an administrator and on web links.
+- From a second full check: read-only users no longer see prices or values anywhere (items, history, the inventory report and its files) and load pages quickly again; customer equipment stays out of the activity history, inventory checks and the "what's lent out?" voice answer even after it's deleted; restored backups can only hold photos and PDFs; short serial numbers in non-product barcodes stay at home. The database is updated on start (usernames saved by older versions are read again from Home Assistant).
 
 ## 0.44.1
 

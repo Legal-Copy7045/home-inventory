@@ -11,6 +11,8 @@ import re
 from dataclasses import dataclass
 
 _DIGITS = re.compile(r"^\d+$")
+# Scanner symbologies (BarcodeDetector names) that carry product numbers.
+PRODUCT_SYMBOLOGIES = frozenset({"ean_13", "ean_8", "upc_a", "upc_e", "itf", "itf_14"})
 
 
 def check_digit(body: str) -> int:
@@ -98,13 +100,20 @@ def parse(value: str, hint: str | None = None) -> Barcode:
     """Parse a scanned or typed barcode.
 
     ``hint`` is the symbology reported by the scanner (e.g. ``upc_e``); it
-    resolves the ambiguity between 8-digit EAN-8 and UPC-E codes.
+    resolves the ambiguity between 8-digit EAN-8 and UPC-E codes.  A short
+    code (6, 7 or 11 digits, which has no check digit to confirm it) is only
+    read as a product barcode when the scanner reported a product symbology
+    or none at all: a serial number in a Code 128 or QR code stays "other",
+    so it is never sent to online catalogs.
     """
     raw = re.sub(r"[\s-]", "", (value or "").strip())
     if not _DIGITS.match(raw):
         return Barcode(raw=raw, symbology="other", gtin14=None, valid=bool(raw))
     n = len(raw)
-    if hint and hint.lower().replace("-", "_") == "upc_e" and n in (6, 7, 8):
+    sym = hint.lower().replace("-", "_") if hint else None
+    if n in (6, 7, 11) and sym is not None and sym not in PRODUCT_SYMBOLOGIES:
+        return Barcode(raw=raw, symbology="other", gtin14=None, valid=True)
+    if sym == "upc_e" and n in (6, 7, 8):
         upca = upce_to_upca(raw)
         if upca:
             return Barcode(raw=raw, symbology="upc_e", gtin14=upca.zfill(14), valid=True)

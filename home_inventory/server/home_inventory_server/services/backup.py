@@ -251,8 +251,27 @@ def _prepare(path: Path, staging: Path, limits: Limits) -> dict:
         raise RestoreError("Backup database could not be upgraded to this version") from err
     finally:
         engine.dispose()
+    _check_attachments(db_file)
     (staging / "media").mkdir(exist_ok=True)
     return manifest
+
+
+def _check_attachments(db_file: Path) -> None:
+    """The rows are untrusted too: every attachment must be a type the App
+    stores, under a name the App would have chosen (so a crafted backup
+    can't have the App serve HTML or script from its own origin)."""
+    from .media import SERVED_TYPES, stored_name_ok
+
+    con = sqlite3.connect(f"file:{db_file}?mode=ro", uri=True)
+    try:
+        rows = con.execute("SELECT mime_type, stored_path, thumb_path FROM attachments").fetchall()
+    except sqlite3.DatabaseError as err:
+        raise RestoreError("Backup database is damaged") from err
+    finally:
+        con.close()
+    for mime, stored, thumb in rows:
+        if mime not in SERVED_TYPES or not stored_name_ok(stored, thumb):
+            raise RestoreError("Backup contains a photo or document the App would not have stored")
 
 
 _DB_SUFFIXES = ("", "-wal", "-shm")

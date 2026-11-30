@@ -25,6 +25,10 @@ A menu grouped by when you need things, fewer separate pages, and the fixes from
 - Loans & borrowed has a "Lend an item" button, a compact row with Returned at the side, and a hint when it's empty.
 - When the App doesn't answer at start-up, the page says so and offers "Try again" and "Go to Home".
 - A container's create form opens when "New container" is chosen from another page.
+- Pages a read-only user opens (Home, Needs attention, Items, statistics) load in a fraction of a second again
+  instead of two to five: the customer-privacy filters are built once instead of for every database query.
+- Setting your own role to automatic is checked with the same username rule as your role itself, so an administrator
+  listed in `admin_users` by username isn't refused on the API port.
 
 ### Security
 - Role lists (`admin_users`, `read_only_users`) match a username only when Home Assistant confirms it; a display name
@@ -32,12 +36,28 @@ A menu grouped by when you need things, fewer separate pages, and the fixes from
 - An administrator can't remove their own admin role by setting it to automatic.
 - Request bodies refuse unknown fields; a contextless "customer-message" request opens only one repair job; quick
   photos count against the per-user AI limit.
-- Web links have a 30-second limit for the whole fetch, and only `64:ff9b::/96` addresses are unwrapped.
+- Web links have a limit of about 30 seconds for the whole fetch, and only `64:ff9b::/96` addresses are unwrapped.
 - The integration never follows redirects, and voice answers leave out customers' equipment.
 - Permissions-Policy allows only the camera; QR codes and the event stream are never cached.
-- Images are smoke-tested before they are published, and `:latest` only moves for the newest release. The privacy job
-  receives only its own secret, the integration test harness is pinned, and Dependabot watches the App's base image.
+- Images are smoke-tested before they are published, and no architecture is pushed unless both built and the amd64
+  image passed: each architecture's job saves its tested image, and a separate push job that needs them all pushes
+  both. `:latest` only moves for the newest release. The privacy job receives only its own secret, the integration
+  test harness is pinned, and Dependabot watches the App's base image.
 - Version headings in the changelogs must match the whole version.
+- Read-only users no longer receive recorded value anywhere: item prices and AI value estimates are left out of every
+  item, prices out of history entries, and prices, values, estimates and totals out of the inventory report and its
+  CSV and Excel files (which drop those columns for them). Sorting by value gives them name order; the warranty claim
+  pack and "worth fixing?" need the member role.
+- Usernames stored before 0.45.0, which the old integration may have filled with a display name, are cleared once
+  (database migration 0019); on the API port without Home Assistant access, only a username sent with the request
+  itself counts.
+- History entries and inventory-check results about customer equipment are marked when written (and on upgrade), so
+  read-only users and requests without a user don't see them after the item is permanently deleted.
+- Photos and documents are only shown inline with the types the App stores; anything else is a download. Restoring a
+  backup refuses photo or document records with another type or a stored name the App wouldn't have chosen.
+- The voice answer to "what's lent out?" (and its notification) leaves out customer equipment.
+- A 6-, 7- or 11-digit code read from a Code 128, QR or other non-product barcode is no longer looked up online.
+- Each page of a checklist PDF counts against the per-user AI limit, and so does a web-link import's AI fallback.
 
 ## [0.44.1] - 2026-11-29
 
