@@ -3,7 +3,7 @@
 - feature: Roles and access control
   match: ['test_auth\.py', 'test_authz_routes', 'api:\w+:anon:', 'test_identity']
 - feature: Privacy and data exposure
-  match: ['test_privacy', 'test_error_exposure', 'headers:', 'secrets:', 'manual:voice-where-is']
+  match: ['test_privacy', 'test_security_042', 'test_error_exposure', 'headers:', 'secrets:', 'manual:voice-where-is']
 - feature: Uploads and backups
   match: ['test_backup_security', 'test_upgrades', 'manual:(ha-backup|app-update)']
 - feature: Home Assistant integration
