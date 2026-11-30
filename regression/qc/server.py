@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -31,6 +32,8 @@ class AppServer:
         self.api_base = f"http://127.0.0.1:{api_port}/"
 
     def start(self, timeout: float = 60) -> None:
+        # Always an empty App: data left by an earlier run would change what the checks see.
+        shutil.rmtree(self.data, ignore_errors=True)
         self.data.mkdir(parents=True, exist_ok=True)
         env = {**os.environ,
                "HINV_DATA_DIR": str(self.data), "HINV_TRUSTED_PROXIES": "127.0.0.1",
