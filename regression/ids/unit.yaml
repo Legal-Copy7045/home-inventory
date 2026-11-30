@@ -1,7 +1,7 @@
 # Stable IDs for the unit checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: T
-next: 722
+next: 742
 ids:
   T0001:
     key: server:tests/test_ai.py::test_identify_item_returns_suggestion_for_review
@@ -2168,3 +2168,63 @@ ids:
   T0721:
     key: qc:regression/tests/test_workflows.py::test_container_images_in_steps_are_pinned_by_digest
     added: '2026-11-29'
+  T0722:
+    key: server:tests/test_owner_decisions_045.py::test_read_only_users_do_not_see_recorded_value
+    added: '2026-11-30'
+  T0723:
+    key: server:tests/test_owner_decisions_045.py::test_menu_layout_setting_defaults_to_grouped_and_can_go_back
+    added: '2026-11-30'
+  T0724:
+    key: server:tests/test_security_review_046.py::test_forwarded_username_never_grants_a_role_when_home_assistant_can_be_asked
+    added: '2026-11-30'
+  T0725:
+    key: server:tests/test_security_review_046.py::test_role_lists_match_by_id_when_home_assistant_reports_no_username
+    added: '2026-11-30'
+  T0726:
+    key: server:tests/test_security_review_046.py::test_container_install_without_home_assistant_access_still_uses_the_forwarded_username
+    added: '2026-11-30'
+  T0727:
+    key: server:tests/test_security_review_046.py::test_unknown_user_id_is_not_an_administrator_when_home_assistant_answers
+    added: '2026-11-30'
+  T0728:
+    key: server:tests/test_security_review_046.py::test_unknown_id_reads_the_list_again_once
+    added: '2026-11-30'
+  T0729:
+    key: server:tests/test_security_review_046.py::test_forwarded_admin_flag_ignored_during_an_outage
+    added: '2026-11-30'
+  T0730:
+    key: server:tests/test_security_review_046.py::test_admin_cannot_set_own_role_to_automatic_when_that_drops_admin
+    added: '2026-11-30'
+  T0731:
+    key: server:tests/test_security_review_046.py::test_every_route_body_model_forbids_unknown_fields
+    added: '2026-11-30'
+  T0732:
+    key: server:tests/test_security_review_046.py::test_unknown_fields_are_refused
+    added: '2026-11-30'
+  T0733:
+    key: server:tests/test_security_review_046.py::test_customer_message_purpose_opens_only_one_repair_job
+    added: '2026-11-30'
+  T0734:
+    key: server:tests/test_security_review_046.py::test_quick_photo_counts_against_the_ai_limit
+    added: '2026-11-30'
+  T0735:
+    key: server:tests/test_security_review_046.py::test_local_use_nat64_is_refused
+    added: '2026-11-30'
+  T0736:
+    key: server:tests/test_security_review_046.py::test_whole_fetch_has_a_deadline
+    added: '2026-11-30'
+  T0737:
+    key: server:tests/test_security_review_046.py::test_permissions_policy_allows_only_the_camera
+    added: '2026-11-30'
+  T0738:
+    key: server:tests/test_security_review_046.py::test_qr_codes_and_event_stream_are_not_stored
+    added: '2026-11-30'
+  T0739:
+    key: qc:regression/tests/test_workflows.py::test_images_are_smoke_tested_before_push_and_latest_only_for_main
+    added: '2026-11-30'
+  T0740:
+    key: qc:regression/tests/test_workflows.py::test_privacy_denylist_gets_only_its_secret
+    added: '2026-11-30'
+  T0741:
+    key: qc:regression/tests/test_workflows.py::test_version_headings_need_the_whole_version
+    added: '2026-11-30'
