@@ -647,6 +647,8 @@ def run_walkthrough(ctx: Ctx, built: tuple[bool, str] | None = None) -> StageRes
     shots = ctx.out / "walkthrough"  # the standard's screenshot folder
     shots.mkdir(parents=True, exist_ok=True)
     (ctx.work / "app").mkdir(exist_ok=True)
+    # Never read an earlier run's inventory when this crawl fails.
+    (ctx.work / "inventory.json").unlink(missing_ok=True)
     with AppServer(ctx.work / "app", ing, api) as s:
         ids = s.seed()
         routes = [r for r in concrete_routes(ids) if r["path"]]
@@ -655,6 +657,8 @@ def run_walkthrough(ctx: Ctx, built: tuple[bool, str] | None = None) -> StageRes
         ctx.log("walkthrough: crawling (3 roles x desktop and phone)")
         rc, out = run_node(QC_DIR / "walkthrough/crawl.mjs", payload, timeout=5400)
     try:
+        if rc != 0:
+            raise ValueError("crawl failed")
         inv = json.loads((ctx.work / "inventory.json").read_text())
         # The standard's inventory: role -> desktop|phone -> {menu, pages}.
         (ctx.out / "walkthrough.json").write_text(json.dumps(inv.get("roles", {}), indent=1, ensure_ascii=False))

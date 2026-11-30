@@ -21,7 +21,7 @@ const INIT = () => {
 };
 
 async function readMenu(page, mobile) {
-  await page.goto(job.base + "#/", { waitUntil: "networkidle" });
+  await page.goto(job.base + "#/", { waitUntil: "networkidle", timeout: 90000 });
   if (!mobile) {
     for (let i = 0; i < 10; i++) {
       const closed = page.locator('.sidebar .nav-group[aria-expanded="false"]');
@@ -143,7 +143,7 @@ async function crawl(role, headers, w) {
       // The App can be briefly busy while the regression stages run beside the crawl: a page whose
       // start-up request failed is loaded again (twice at most) instead of being recorded as broken.
       for (let attempt = 0; attempt < 3; attempt++) {
-        await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 30000 });
+        await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 90000 });
         await p.waitForTimeout(400);
         const boot = await p.evaluate(() => /Could not start Home Inventory|isn't answering right now/.test(document.body.innerText));
         if (!boot) break;

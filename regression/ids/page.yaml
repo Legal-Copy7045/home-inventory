@@ -1,7 +1,7 @@
 # Stable IDs for the page checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: B
-next: 714
+next: 720
 ids:
   B0001:
     key: build:frontend
@@ -2142,3 +2142,21 @@ ids:
   B0713:
     key: page:read_only:/reports/warranties
     added: '2026-11-26'
+  B0714:
+    key: page:admin:/labels-tags
+    added: '2026-11-30'
+  B0715:
+    key: page:member:/labels-tags
+    added: '2026-11-30'
+  B0716:
+    key: page:admin:/cleanup
+    added: '2026-11-30'
+  B0717:
+    key: page:member:/cleanup
+    added: '2026-11-30'
+  B0718:
+    key: page:read_only:/labels-tags
+    added: '2026-11-30'
+  B0719:
+    key: page:read_only:/cleanup
+    added: '2026-11-30'

@@ -477,10 +477,10 @@ await page.goto(BASE + "#/care");
 await page.getByRole("button", { name: /^Repairs( \(\d+\))?$/ }).click();
 await page.getByRole("button", { name: "Customers", exact: true }).click();
 await page.getByRole("button", { name: "Maintenance", exact: true }).click();
-await page.locator(".nav-group", { hasText: "Manage" }).first().waitFor({ state: "attached" });
+await page.locator(".nav-group", { hasText: "Set up" }).first().waitFor({ state: "attached" });
 await shot("15d-care");
 await page.getByRole("button", { name: "More" }).click();
-await page.locator(".menu-group", { hasText: "Manage" }).waitFor();
+await page.locator(".menu-group", { hasText: "Set up" }).waitFor();
 await shot("15e-grouped-menu");
 await page.keyboard.press("Escape");
 
@@ -570,9 +570,9 @@ await page.getByText("reserved", { exact: true }).waitFor();
 const aaRes = (await api(`repair-jobs/${job.id}/reservations`)).reservations[0];
 if (aaRes.in_stock !== aaRes.available + 1) throw new Error("reservation should leave stock on the shelf");
 await shot("15l-reserved");
-// What to buy: one line per part across maintenance, minimum stock and reservations
+// Parts needed: one line per part across maintenance, minimum stock and reservations
 await page.goto(BASE + "#/shopping");
-await page.getByRole("button", { name: "What to buy" }).click();
+await page.getByRole("button", { name: "Parts needed" }).click();
 await page.getByText(/below its minimum|Nothing needs buying/).first().waitFor();
 // Equipment quick action: log hours straight from the equipment page
 await page.goto(BASE + `#/equipment/${tractorId}`);
