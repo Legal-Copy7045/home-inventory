@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarClock, FileText, Leaf, Printer, ShieldCheck, ShoppingCart, Wrench } from "lucide-react";
+import { Camera, CalendarClock, FileText, Leaf, Printer, ShieldCheck, ShoppingCart, Wrench } from "lucide-react";
 import { api } from "../api";
 import { ErrorBox, Spinner, fmtDate, useAction, useApi, useMe } from "../components/ui";
 import SortPhotos from "./SortPhotos";
@@ -7,6 +7,10 @@ import ToFinish from "./ToFinish";
 import { MaintenancePage } from "./Maintenance";
 import { EquipmentListPage } from "./Equipment";
 import { CustomersPage, RepairsPage } from "./Customers";
+import { LabelsPage } from "./Other";
+import { TagsPage } from "./Tags";
+import DuplicatesPage from "./Duplicates";
+import { RecentlyDeleted } from "../components/BulkActions";
 
 /** Tabs above a page that already has its own content. */
 function HubTabs<T extends string>({ tabs, current }: { tabs: [T, string][]; current: T }) {
@@ -24,12 +28,45 @@ function HubTabs<T extends string>({ tabs, current }: { tabs: [T, string][]; cur
 
 /** To sort (quick photos without a place) and To finish (items missing details), together. */
 export function TodoPage() {
+  const me = useMe();
   const [params] = useSearchParams();
   const tab = params.get("tab") === "finish" ? "finish" : "sort";
   return (
     <>
+      {me.can_edit && (
+        <div className="page" style={{ paddingBottom: 0 }}>
+          <Link to="/capture" className="btn primary" style={{ width: "100%", justifyContent: "center" }}><Camera size={18} /> Take quick photos</Link>
+        </div>
+      )}
       <HubTabs tabs={[["sort", "To sort"], ["finish", "To finish"]]} current={tab} />
       {tab === "sort" ? <SortPhotos /> : <ToFinish />}
+    </>
+  );
+}
+
+/** Labels & tags: printing labels and the NFC tags on containers and kits, in one place. */
+export function LabelsTagsPage() {
+  const me = useMe();
+  const [params] = useSearchParams();
+  const tabs: ["labels" | "tags", string][] = [["labels", "Print labels"]];
+  if (me.can_edit) tabs.push(["tags", "NFC tags"]);
+  const tab = params.get("tab") === "tags" && me.can_edit ? "tags" : "labels";
+  return (
+    <>
+      <HubTabs tabs={tabs} current={tab} />
+      {tab === "labels" ? <LabelsPage /> : <TagsPage />}
+    </>
+  );
+}
+
+/** Clean-up: possible duplicates and recently deleted things, the two tidy-up jobs. */
+export function CleanupPage() {
+  const [params] = useSearchParams();
+  const tab = params.get("tab") === "deleted" ? "deleted" : "duplicates";
+  return (
+    <>
+      <HubTabs tabs={[["duplicates", "Possible duplicates"], ["deleted", "Recently deleted"]]} current={tab} />
+      {tab === "duplicates" ? <DuplicatesPage /> : <RecentlyDeleted />}
     </>
   );
 }

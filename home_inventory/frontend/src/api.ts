@@ -343,6 +343,8 @@ export interface Me {
     currency: string;
     qr_base_url: string;
     label_templates: { key: string; name: string }[];
+    /** "grouped" (by moment of use, 0.45.0) or "classic" (the menu before it). */
+    menu_layout?: "grouped" | "classic";
   };
 }
 

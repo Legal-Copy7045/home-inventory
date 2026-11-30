@@ -139,8 +139,8 @@ export function ShoppingPage() {
   return (
     <div className="page">
       <div className="tabs">
-        <button className={tab === "needs" ? "active" : ""} onClick={() => setTab("needs")}>Needs restocking{dash.data ? ` (${dash.data.below_minimum.length + dash.data.approaching.length})` : ""}</button>
-        <button className={tab === "buy" ? "active" : ""} onClick={() => setTab("buy")}>What to buy</button>
+        <button className={tab === "needs" ? "active" : ""} onClick={() => setTab("needs")}>Running low{dash.data ? ` (${dash.data.below_minimum.length + dash.data.approaching.length})` : ""}</button>
+        <button className={tab === "buy" ? "active" : ""} onClick={() => setTab("buy")}>Parts needed</button>
         <button className={tab === "list" ? "active" : ""} onClick={() => setTab("list")}>Shopping list{list.data ? ` (${list.data.open_count})` : ""}</button>
       </div>
       {tab === "buy" && <DemandPanel onAdded={() => list.reload()} />}
@@ -199,7 +199,7 @@ export function ShoppingPage() {
                 )}
               </Section>
             );
-          }) : <Empty>The shopping list is empty. Add items from <b>Needs restocking</b> or an item's Restock section.</Empty>}
+          }) : <Empty>The shopping list is empty. Add items from <b>Running low</b> or an item's Restock section.</Empty>}
         </>
       )}
       {handoff && (

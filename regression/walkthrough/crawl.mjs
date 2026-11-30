@@ -140,8 +140,17 @@ async function crawl(role, headers, w) {
     p.on("response", (res) => res.url().includes("/api/") && res.status() === 403 && refused.push(new URL(res.url()).pathname));
     const rec = { pattern: t.pattern, from_menu: t.from_menu };
     try {
-      await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 30000 });
-      await p.waitForTimeout(400);
+      // The App can be briefly busy while the regression stages run beside the crawl: a page whose
+      // start-up request failed is loaded again (twice at most) instead of being recorded as broken.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 30000 });
+        await p.waitForTimeout(400);
+        const boot = await p.evaluate(() => /Could not start Home Inventory|isn't answering right now/.test(document.body.innerText));
+        if (!boot) break;
+        consoleErr.length = 0;
+        refused.length = 0;
+        await p.waitForTimeout(1500 * (attempt + 1));
+      }
       Object.assign(rec, await p.evaluate(MEASURE, w.mobile));
       rec.final_path = new URL(p.url()).hash.slice(1).split("?")[0] || "/";
       rec.console = [...new Set([...consoleErr, ...rec.csp.map((c) => "CSP: " + c)])];

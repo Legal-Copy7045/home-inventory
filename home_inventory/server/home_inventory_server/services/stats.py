@@ -22,6 +22,12 @@ def currency(db: Session) -> str:
     return (s.value if s and s.value else None) or "USD"
 
 
+def menu_layout(db: Session) -> str:
+    """The household's menu: "grouped" (default) or "classic" (the menu before 0.45.0)."""
+    s = db.get(Setting, "menu_layout")
+    return s.value if s and s.value in ("grouped", "classic") else "grouped"
+
+
 def stats(db: Session, warranty_days: int = 30, expiry_days: int = 14) -> dict[str, Any]:
     today = date.today()
     # Household totals: customer equipment is left out.

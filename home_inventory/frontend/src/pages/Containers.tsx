@@ -14,6 +14,8 @@ export function ContainersPage() {
   const list = useApi(() => api.get<Container[]>("containers", { q }), [q]);
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(params.get("new") === "1");
+  // "Add container" from the + sheet while already on this page only changes the query.
+  useEffect(() => { if (params.get("new") === "1") setCreating(true); }, [params]);
   const nav = useNavigate();
   return (
     <div className="page">
