@@ -1,7 +1,7 @@
 # Stable IDs for the unit checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: T
-next: 742
+next: 781
 ids:
   T0001:
     key: server:tests/test_ai.py::test_identify_item_returns_suggestion_for_review
@@ -2227,4 +2227,121 @@ ids:
     added: '2026-11-30'
   T0741:
     key: qc:regression/tests/test_workflows.py::test_version_headings_need_the_whole_version
+    added: '2026-11-30'
+  T0742:
+    key: server:tests/test_full_check_045.py::test_read_only_item_output_has_no_value
+    added: '2026-11-30'
+  T0743:
+    key: server:tests/test_full_check_045.py::test_read_only_inventory_report_has_no_value
+    added: '2026-11-30'
+  T0744:
+    key: server:tests/test_full_check_045.py::test_read_only_claim_pack_worth_fixing_and_value_sort
+    added: '2026-11-30'
+  T0745:
+    key: server:tests/test_full_check_045.py::test_stored_username_does_not_match_without_this_requests_username
+    added: '2026-11-30'
+  T0746:
+    key: server:tests/test_full_check_045.py::test_upgrade_clears_old_usernames_and_marks_customer_history
+    added: '2026-11-30'
+  T0747:
+    key: server:tests/test_full_check_045.py::test_own_automatic_role_uses_the_same_username_rule_as_resolve_actor
+    added: '2026-11-30'
+  T0748:
+    key: server:tests/test_full_check_045.py::test_customer_history_stays_hidden_after_purge
+    added: '2026-11-30'
+  T0749:
+    key: server:tests/test_full_check_045.py::test_history_written_before_the_owner_was_set_is_hidden
+    added: '2026-11-30'
+  T0750:
+    key: server:tests/test_full_check_045.py::test_inventory_check_hides_customer_equipment_names
+    added: '2026-11-30'
+  T0751:
+    key: server:tests/test_full_check_045.py::test_restore_refuses_attachments_the_app_would_not_store[text/html-aa/aa0123456789abcdef0123456789abcd.pdf]
+    added: '2026-11-30'
+  T0752:
+    key: server:tests/test_full_check_045.py::test_restore_refuses_attachments_the_app_would_not_store[text/javascript-aa/aa0123456789abcdef0123456789abcd.pdf]
+    added: '2026-11-30'
+  T0753:
+    key: server:tests/test_full_check_045.py::test_restore_refuses_attachments_the_app_would_not_store[application/pdf-aa/evil.html]
+    added: '2026-11-30'
+  T0754:
+    key: server:tests/test_full_check_045.py::test_restore_refuses_attachments_the_app_would_not_store[image/svg+xml-aa/aa0123456789abcdef0123456789abcd.jpg]
+    added: '2026-11-30'
+  T0755:
+    key: server:tests/test_full_check_045.py::test_restore_keeps_ordinary_attachments
+    added: '2026-11-30'
+  T0756:
+    key: server:tests/test_full_check_045.py::test_other_stored_types_are_served_as_downloads
+    added: '2026-11-30'
+  T0757:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_128-123456]
+    added: '2026-11-30'
+  T0758:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_128-1234567]
+    added: '2026-11-30'
+  T0759:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_128-12345678901]
+    added: '2026-11-30'
+  T0760:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[qr_code-123456]
+    added: '2026-11-30'
+  T0761:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[qr_code-1234567]
+    added: '2026-11-30'
+  T0762:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[qr_code-12345678901]
+    added: '2026-11-30'
+  T0763:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[data_matrix-123456]
+    added: '2026-11-30'
+  T0764:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[data_matrix-1234567]
+    added: '2026-11-30'
+  T0765:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[data_matrix-12345678901]
+    added: '2026-11-30'
+  T0766:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_39-123456]
+    added: '2026-11-30'
+  T0767:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_39-1234567]
+    added: '2026-11-30'
+  T0768:
+    key: server:tests/test_full_check_045.py::test_short_non_product_codes_are_not_gtins[code_39-12345678901]
+    added: '2026-11-30'
+  T0769:
+    key: server:tests/test_full_check_045.py::test_short_codes_still_read_as_products_without_a_non_product_symbology[None]
+    added: '2026-11-30'
+  T0770:
+    key: server:tests/test_full_check_045.py::test_short_codes_still_read_as_products_without_a_non_product_symbology[upc_a]
+    added: '2026-11-30'
+  T0771:
+    key: server:tests/test_full_check_045.py::test_short_codes_still_read_as_products_without_a_non_product_symbology[ean_13]
+    added: '2026-11-30'
+  T0772:
+    key: server:tests/test_full_check_045.py::test_short_codes_still_read_as_products_without_a_non_product_symbology[itf]
+    added: '2026-11-30'
+  T0773:
+    key: server:tests/test_full_check_045.py::test_code_128_serial_never_goes_online
+    added: '2026-11-30'
+  T0774:
+    key: server:tests/test_full_check_045.py::test_rate_limiter_counts_a_cost_or_refuses_it_all
+    added: '2026-11-30'
+  T0775:
+    key: server:tests/test_full_check_045.py::test_checklist_pages_each_count_against_the_ai_limit
+    added: '2026-11-30'
+  T0776:
+    key: server:tests/test_full_check_045.py::test_link_import_ai_fallback_counts_in_the_ai_bucket
+    added: '2026-11-30'
+  T0777:
+    key: server:tests/test_full_check_045.py::test_privacy_criteria_are_built_once
+    added: '2026-11-30'
+  T0778:
+    key: server:tests/test_full_check_045.py::test_read_only_dashboard_is_not_much_slower_than_an_administrators
+    added: '2026-11-30'
+  T0779:
+    key: server:tests/test_verification.py::test_read_only_attention_leaves_out_work_they_cannot_do
+    added: '2026-11-30'
+  T0780:
+    key: qc:regression/tests/test_workflows.py::test_no_architecture_is_pushed_unless_every_build_and_the_smoke_test_passed
     added: '2026-11-30'
