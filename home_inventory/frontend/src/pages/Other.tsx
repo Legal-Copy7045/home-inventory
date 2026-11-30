@@ -118,7 +118,11 @@ export function LabelsPage() {
         ))}
       </div>
       {!appBaseUrl() && !me.app.qr_base_url && <div className="notice" style={{ marginTop: 10 }}>Open this page from the Home Assistant sidebar (or set the QR label link in Settings) so labels open in your phone's camera app.</div>}
-      <button className="btn primary big block" disabled={!total || busy} onClick={print}><Printer size={20} /> Create PDF</button>
+      {/* Stays in view while choosing from a long list. */}
+      <div className="row savebar" style={{ marginTop: 12, alignItems: "center" }}>
+        <b style={{ padding: "0 8px", whiteSpace: "nowrap" }}>{total} selected</b>
+        <button className="btn primary" disabled={!total || busy} onClick={print}><Printer size={20} /> Create PDF</button>
+      </div>
     </div>
   );
 }
@@ -193,19 +197,24 @@ export function LoansPage() {
   const me = useMe();
   return (
     <div className="page">
-      <h1>Loans &amp; borrowed</h1>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <h1 style={{ margin: 0 }}>Loans &amp; borrowed</h1>
+        {me.can_edit && <Link to="/items" className="btn small">Lend an item</Link>}
+      </div>
       <div className="tabs">
         {[["loans", "On loan"], ["temporary", "Moved / in use"]].map(([k, l]) => <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {tab === "loans" && (
         <div className="card tight">{loans.error && !loans.data ? <ErrorBox error={loans.error} retry={loans.reload} /> : loans.loading ? <Spinner /> : loans.data?.length ? (
           <div className="list">{loans.data.map((l) => (
-            <div key={l.id} style={{ borderBottom: "1px solid var(--border)" }}>
-              <ItemRow item={l.item} right={<div className="s" style={{ textAlign: "right" }}><b style={{ color: "var(--text)" }}>{l.borrower}</b><br />since {fmtDate(l.loaned_at)}{l.expected_return && <><br /><span style={{ color: l.overdue ? "var(--danger)" : undefined }}>due {fmtDate(l.expected_return)}</span></>}</div>} />
-              {me.can_edit && <div style={{ padding: "0 16px 10px" }}><button className="btn small" onClick={() => run(() => api.post(`loans/${l.id}/return`, {}), "Marked as returned").then(loans.reload)}><RotateCcw size={14} /> Returned</button></div>}
-            </div>
+            <ItemRow key={l.id} item={l.item} right={
+              <div className="s" style={{ textAlign: "right", display: "grid", gap: 4, justifyItems: "end" }}>
+                <span><b style={{ color: "var(--text)" }}>{l.borrower}</b> · since {fmtDate(l.loaned_at)}</span>
+                {l.expected_return && <span style={{ color: l.overdue ? "var(--danger)" : undefined }}>due {fmtDate(l.expected_return)}</span>}
+                {me.can_edit && <button className="btn small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); run(() => api.post(`loans/${l.id}/return`, {}), "Marked as returned").then(loans.reload); }}><RotateCcw size={14} /> Returned</button>}
+              </div>} />
           ))}</div>
-        ) : <Empty>Nothing is lent out.</Empty>}</div>
+        ) : <Empty>Nothing is lent out.{me.can_edit && <> To lend something, open it from <Link to="/items">Items</Link> and choose Lend.</>}</Empty>}</div>
       )}
       {tab === "temporary" && (temp.error && !temp.data ? <ErrorBox error={temp.error} retry={temp.reload} /> : temp.loading ? <Spinner /> : (
         <>
@@ -238,7 +247,7 @@ export function WarrantiesPage() {
 
 // ---------------------------------------------------------------- settings
 
-interface SettingsData { currency: string; qr_base_url: string; amazon_domain: string | null; amazon_associate_tag: string | null; synonyms: Record<string, string[]>; ai: { enabled: boolean; provider?: string; model?: string; error?: string; usage?: { requests_last_minute: number; requests_last_24h: number; limits: { per_minute: number; tokens_per_minute: number; per_day: number }; paused_for: number } | null }; barcode_providers: string[]; mode: string; version: string; maintenance_auto_shopping: boolean; hemisphere: "north" | "south"; business_name: string | null; business_details: string | null }
+interface SettingsData { currency: string; qr_base_url: string; amazon_domain: string | null; amazon_associate_tag: string | null; synonyms: Record<string, string[]>; ai: { enabled: boolean; provider?: string; model?: string; error?: string; usage?: { requests_last_minute: number; requests_last_24h: number; limits: { per_minute: number; tokens_per_minute: number; per_day: number }; paused_for: number } | null }; barcode_providers: string[]; mode: string; version: string; maintenance_auto_shopping: boolean; hemisphere: "north" | "south"; menu_layout?: "grouped" | "classic"; business_name: string | null; business_details: string | null }
 interface UserRow { id: number; name: string; username: string | null; ha_is_admin: boolean; role: string; role_override: string | null; last_seen: string }
 
 export function SettingsPage() {
@@ -252,6 +261,7 @@ export function SettingsPage() {
   const [amazonTag, setAmazonTag] = useState("");
   const [autoShop, setAutoShop] = useState(true);
   const [hemi, setHemi] = useState<"north" | "south">("north");
+  const [menuLayout, setMenuLayout] = useState<"grouped" | "classic">("grouped");
   const [bizName, setBizName] = useState("");
   const [bizDetails, setBizDetails] = useState("");
   const { busy, run } = useAction();
@@ -264,6 +274,7 @@ export function SettingsPage() {
       setAmazonTag(s.data.amazon_associate_tag || "");
       setAutoShop(s.data.maintenance_auto_shopping !== false);
       setHemi(s.data.hemisphere || "north");
+      setMenuLayout(s.data.menu_layout || "grouped");
       setBizName(s.data.business_name || "");
       setBizDetails(s.data.business_details || "");
       setSyn(Object.entries(s.data.synonyms || {}).map(([k, v]) => `${k}: ${v.join(", ")}`).join("\n"));
@@ -280,14 +291,14 @@ export function SettingsPage() {
     await run(() => api.patch("settings", {
       currency: currency.toUpperCase(), qr_base_url: qrBase.trim(), synonyms,
       amazon_domain: amazonDomain.trim() || null, amazon_associate_tag: amazonTag.trim() || null,
-      maintenance_auto_shopping: autoShop, hemisphere: hemi,
+      maintenance_auto_shopping: autoShop, hemisphere: hemi, menu_layout: menuLayout,
       business_name: bizName.trim() || null, business_details: bizDetails.trim() || null,
     }), "Settings saved");
   }
 
   return (
     <div className="page">
-      <h1>Settings</h1>
+      <h1>{me.is_admin ? "Settings" : "Account & about"}</h1>
       <Section title="You">
         <p>Signed in through Home Assistant as <b>{me.name}</b> ({me.role.replace("_", "-")}).</p>
         <p className="muted" style={{ margin: 0 }}>Home Inventory {s.data.version}</p>
@@ -340,6 +351,13 @@ export function SettingsPage() {
               <select value={hemi} onChange={(e) => setHemi(e.target.value as "north" | "south")} style={{ width: "auto" }}>
                 <option value="north">Northern hemisphere (winter in December)</option>
                 <option value="south">Southern hemisphere (winter in June)</option>
+              </select>
+            </label>
+            <label className="field">Menu
+              <span className="hint">For everyone in the household. The previous menu is kept as a way back; reload the page after saving.</span>
+              <select value={menuLayout} onChange={(e) => setMenuLayout(e.target.value as "grouped" | "classic")} style={{ width: "auto" }}>
+                <option value="grouped">Grouped by what you're doing (Do now, Find, Look after, Set up)</option>
+                <option value="classic">Previous menu (before 0.45.0)</option>
               </select>
             </label>
             <button className="btn primary" disabled={busy} onClick={saveSettings}>Save</button>

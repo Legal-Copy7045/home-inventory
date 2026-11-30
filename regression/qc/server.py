@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -31,6 +32,8 @@ class AppServer:
         self.api_base = f"http://127.0.0.1:{api_port}/"
 
     def start(self, timeout: float = 60) -> None:
+        # Always an empty App: data left by an earlier run would change what the checks see.
+        shutil.rmtree(self.data, ignore_errors=True)
         self.data.mkdir(parents=True, exist_ok=True)
         env = {**os.environ,
                "HINV_DATA_DIR": str(self.data), "HINV_TRUSTED_PROXIES": "127.0.0.1",
@@ -59,8 +62,10 @@ class AppServer:
         """Demo household (tools/demo/seed.py) plus records the demo leaves out."""
         ids_file = self.workdir / "demo-ids.json"
         env = {**os.environ, "DEMO_BASE": self.base}
-        subprocess.run([sys.executable, str(ROOT / "tools/demo/seed.py"), str(ids_file)], env=env, check=True,
-                       capture_output=True, timeout=300)
+        demo = subprocess.run([sys.executable, str(ROOT / "tools/demo/seed.py"), str(ids_file)], env=env,
+                              capture_output=True, text=True, timeout=300)
+        if demo.returncode:  # say why: a bare CalledProcessError hides the failing request
+            raise RuntimeError(f"demo seed failed: {(demo.stderr or demo.stdout).strip()[-600:]}")
         out = subprocess.run([sys.executable, str(Path(__file__).with_name("seed_extra.py")), self.base],
                              check=True, capture_output=True, text=True, timeout=300)
         ids = json.loads(ids_file.read_text())

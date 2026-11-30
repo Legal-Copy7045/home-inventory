@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarClock, FileText, Leaf, Printer, ShieldCheck, ShoppingCart, Wrench } from "lucide-react";
+import { Camera, CalendarClock, FileText, Leaf, Printer, ShieldCheck, ShoppingCart, Wrench } from "lucide-react";
 import { api } from "../api";
 import { ErrorBox, Spinner, fmtDate, useAction, useApi, useMe } from "../components/ui";
 import SortPhotos from "./SortPhotos";
@@ -7,6 +7,10 @@ import ToFinish from "./ToFinish";
 import { MaintenancePage } from "./Maintenance";
 import { EquipmentListPage } from "./Equipment";
 import { CustomersPage, RepairsPage } from "./Customers";
+import { LabelsPage } from "./Other";
+import { TagsPage } from "./Tags";
+import DuplicatesPage from "./Duplicates";
+import { RecentlyDeleted } from "../components/BulkActions";
 
 /** Tabs above a page that already has its own content. */
 function HubTabs<T extends string>({ tabs, current }: { tabs: [T, string][]; current: T }) {
@@ -24,12 +28,45 @@ function HubTabs<T extends string>({ tabs, current }: { tabs: [T, string][]; cur
 
 /** To sort (quick photos without a place) and To finish (items missing details), together. */
 export function TodoPage() {
+  const me = useMe();
   const [params] = useSearchParams();
   const tab = params.get("tab") === "finish" ? "finish" : "sort";
   return (
     <>
+      {me.can_edit && (
+        <div className="page" style={{ paddingBottom: 0 }}>
+          <Link to="/capture" className="btn primary" style={{ width: "100%", justifyContent: "center" }}><Camera size={18} /> Take quick photos</Link>
+        </div>
+      )}
       <HubTabs tabs={[["sort", "To sort"], ["finish", "To finish"]]} current={tab} />
-      {tab === "sort" ? <SortPhotos /> : <ToFinish />}
+      {tab === "sort" ? <SortPhotos inHub /> : <ToFinish />}
+    </>
+  );
+}
+
+/** Labels & tags: printing labels and the NFC tags on containers and kits, in one place. */
+export function LabelsTagsPage() {
+  const me = useMe();
+  const [params] = useSearchParams();
+  const tabs: ["labels" | "tags", string][] = [["labels", "Print labels"]];
+  if (me.can_edit) tabs.push(["tags", "NFC tags"]);
+  const tab = params.get("tab") === "tags" && me.can_edit ? "tags" : "labels";
+  return (
+    <>
+      <HubTabs tabs={tabs} current={tab} />
+      {tab === "labels" ? <LabelsPage /> : <TagsPage />}
+    </>
+  );
+}
+
+/** Clean-up: possible duplicates and recently deleted things, the two tidy-up jobs. */
+export function CleanupPage() {
+  const [params] = useSearchParams();
+  const tab = params.get("tab") === "deleted" ? "deleted" : "duplicates";
+  return (
+    <>
+      <HubTabs tabs={[["duplicates", "Possible duplicates"], ["deleted", "Recently deleted"]]} current={tab} />
+      {tab === "duplicates" ? <DuplicatesPage /> : <RecentlyDeleted />}
     </>
   );
 }
@@ -56,26 +93,37 @@ export function CarePage({ initial = "equipment" }: { initial?: CareTab }) {
   );
 }
 
-/** Every report in one place. */
+/** Every report in one place; the equipment ones together under Maintenance. */
+type ReportLink = { to: string; icon: typeof FileText; title: string; text: string };
+function ReportList({ reports }: { reports: ReportLink[] }) {
+  return (
+    <div className="list card tight">
+      {reports.map((r) => (
+        <Link key={r.to} to={r.to}>
+          <r.icon size={22} />
+          <div className="grow"><div className="t">{r.title}</div><div className="s">{r.text}</div></div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function ReportsPage() {
-  const reports: { to: string; icon: typeof FileText; title: string; text: string }[] = [
+  const general: ReportLink[] = [
     { to: "/report", icon: FileText, title: "Inventory report", text: "Everything you own by room, with values, serial numbers and paperwork. Print it or download CSV / Excel; estimate values with AI." },
+    { to: "/reports/warranties", icon: ShieldCheck, title: "Warranties & expiry", text: "Warranties ending soon and things to use before they expire." },
+  ];
+  const maintenance: ReportLink[] = [
     { to: "/maintenance/reports", icon: CalendarClock, title: "Maintenance reports", text: "Upcoming and overdue jobs, service history and one consolidated report per machine. Printable." },
     { to: "/reports/season", icon: Leaf, title: "Season mode", text: "Spring get-ready or autumn winterising: every machine's jobs, the parts to buy in one go, fuel and oils, and hour meters to photograph." },
     { to: "/reports/maintenance-plan", icon: Wrench, title: "Maintenance plan & guide", text: "Every machine with its jobs, how often, when they're next due, instructions and parts. Printable." },
-    { to: "/reports/warranties", icon: ShieldCheck, title: "Warranties & expiry", text: "Warranties ending soon and things to use before they expire." },
   ];
   return (
     <div className="page">
       <h1>Reports</h1>
-      <div className="list card tight">
-        {reports.map((r) => (
-          <Link key={r.to} to={r.to}>
-            <r.icon size={22} />
-            <div className="grow"><div className="t">{r.title}</div><div className="s">{r.text}</div></div>
-          </Link>
-        ))}
-      </div>
+      <ReportList reports={general} />
+      <h2 style={{ margin: "20px 0 8px" }}>Maintenance</h2>
+      <ReportList reports={maintenance} />
     </div>
   );
 }

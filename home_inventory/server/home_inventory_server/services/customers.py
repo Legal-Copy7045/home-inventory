@@ -105,6 +105,7 @@ def copy_owner(db: Session, source: Item, clone: Item) -> None:
     row = db.get(ItemOwner, source.id)
     if row is not None:
         db.add(ItemOwner(item_id=clone.id, customer_id=row.customer_id, since=row.since))
+        audit.mark_customer(db, clone.id)
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +203,7 @@ def add_customer_equipment(db: Session, actor: Actor, c: Customer, data: dict[st
     db.add(ItemOwner(item_id=item.id, customer_id=c.id, since=date.today()))
     db.flush()
     audit.record(db, actor, "owner_set", "item", item.id, f"{item.product.name} belongs to customer {c.name}")
+    audit.mark_customer(db, item.id)
     return item
 
 
@@ -222,6 +224,7 @@ def set_owner(db: Session, actor: Actor, item: Item, customer_id: int | None) ->
         row.customer_id = c.id
         row.since = date.today()
     audit.record(db, actor, "owner_set", "item", item.id, f"{item.product.name} belongs to customer {c.name}")
+    audit.mark_customer(db, item.id)
 
 
 # ---------------------------------------------------------------------------

@@ -23,7 +23,8 @@ function when(iso: string | null) {
  * taken in (one group per shelf).  Choose where a group is and every
  * selected photo in it moves there in one go.
  */
-export default function SortPhotos() {
+/** ``inHub``: shown inside the Quick photos hub (/todo), which has its own "Take quick photos" button. */
+export default function SortPhotos({ inHub = false }: { inHub?: boolean }) {
   const me = useMe();
   const toast = useToast();
   const list = useApi(() => api.get<{ total: number; groups: Group[] }>("capture/unsorted"), []);
@@ -63,7 +64,7 @@ export default function SortPhotos() {
     <div className="page">
       <div className="row between">
         <h1>To sort</h1>
-        {me.can_edit && <Link className="btn small" to="/capture"><Camera size={16} /> Quick photos</Link>}
+        {me.can_edit && !inHub && <Link className="btn small" to="/capture"><Camera size={16} /> Quick photos</Link>}
       </div>
       <p className="muted">
         Quick photos taken without a place, grouped the way you took them. Choose where each group is — untick any photo that's somewhere else first.

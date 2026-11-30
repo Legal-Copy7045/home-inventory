@@ -47,7 +47,7 @@ The REST API is split by area: `api/routes.py` (identity, locations, containers,
 ## Integration tests
 
 ```bash
-pip install pytest-homeassistant-custom-component
+pip install pytest-homeassistant-custom-component==0.13.316   # the version CI uses (.github/upstreams.yaml)
 pip install "home-assistant-frontend==<version from HA's frontend manifest>"
 pip install -e home_inventory/server
 pytest -q            # from the repository root; starts a real App process
@@ -81,7 +81,7 @@ better or differently). GitHub Actions minutes are limited, so CI (`.github/work
 - **Weekly full run** on Sunday 02:17 UTC, and on demand (Actions → CI → Run workflow): every job, the whole history's
   secret scan and the dependency audits. **CodeQL** runs Sunday 04:17 UTC and on demand; GitHub's "default setup" for
   code scanning must stay switched off (Settings → Code security), or both run.
-- **Dependabot** opens grouped minor/patch pull requests weekly on Sunday; they merge themselves once `ci-result` passes
+- **Dependabot** opens grouped minor/patch pull requests weekly on Sunday (GitHub Actions, pip, npm and the App's Dockerfile images); they merge themselves once `ci-result` passes
   (`dependabot-automerge.yml`). Major updates wait for review. Versions Dependabot can't track (base images, toolchains)
   are listed in `.github/upstreams.yaml`.
 

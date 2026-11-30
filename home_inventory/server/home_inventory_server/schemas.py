@@ -386,6 +386,8 @@ class SettingsIn(_In):
     maintenance_auto_shopping: bool | None = None
     # For seasonal checklists: which months are spring, summer...
     hemisphere: Literal["north", "south"] | None = None
+    # "grouped": the menu by moment of use (0.45.0); "classic": the menu before it.
+    menu_layout: Literal["grouped", "classic"] | None = None
 
 
 class BarcodeLookupIn(_In):

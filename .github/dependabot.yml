@@ -21,3 +21,9 @@ updates:
     open-pull-requests-limit: 3
     groups:
       npm: {patterns: ["*"], update-types: [minor, patch]}
+  - package-ecosystem: docker
+    directory: /home_inventory
+    schedule: {interval: weekly, day: sunday, time: "00:30"}
+    open-pull-requests-limit: 3
+    groups:
+      docker: {patterns: ["*"], update-types: [minor, patch]}

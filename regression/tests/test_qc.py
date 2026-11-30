@@ -255,10 +255,10 @@ def test_report_reads_standard_findings(tmp_path, monkeypatch):
 def test_standard_commands_are_delegated(monkeypatch):
     seen = []
     monkeypatch.setattr(runner.standard, "main", lambda argv: seen.append(argv) or 0)
-    for cmd in ("brief", "log", "summary", "schema", "walkthrough-due"):
+    for cmd in ("brief", "log", "summary", "schema", "walkthrough-due", "full-check-due"):
         assert runner.main([cmd]) == 0
     assert runner.main(["manual", "cam", "pass", "--note", "ok"]) == 0
-    assert [a[0] for a in seen] == ["brief", "log", "summary", "schema", "walkthrough-due", "manual"]
+    assert [a[0] for a in seen] == ["brief", "log", "summary", "schema", "walkthrough-due", "full-check-due", "manual"]
 
 
 def test_crashed_stage_is_prefix_run(tmp_path):

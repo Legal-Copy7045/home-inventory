@@ -11,6 +11,16 @@ import re
 from dataclasses import dataclass
 
 _DIGITS = re.compile(r"^\d+$")
+# Scanner symbologies (BarcodeDetector names, and ZXing's lower-cased
+# BarcodeFormat names, as Scanner.tsx sends them) that carry product numbers.
+PRODUCT_SYMBOLOGIES = frozenset({"ean_13", "ean_8", "upc_a", "upc_e", "itf", "itf_14"})
+# Symbologies a scanner reports that don't carry retail product numbers: a
+# number in one (a serial number, a parcel or asset label) is never a GTIN,
+# whatever its length or check digit.
+NON_PRODUCT_SYMBOLOGIES = frozenset({
+    "code_128", "code_39", "code_93", "codabar", "qr_code", "data_matrix", "aztec", "pdf417", "pdf_417",
+    "maxicode", "rss_expanded", "upc_ean_extension",
+})
 
 
 def check_digit(body: str) -> int:
@@ -98,13 +108,24 @@ def parse(value: str, hint: str | None = None) -> Barcode:
     """Parse a scanned or typed barcode.
 
     ``hint`` is the symbology reported by the scanner (e.g. ``upc_e``); it
-    resolves the ambiguity between 8-digit EAN-8 and UPC-E codes.
+    resolves the ambiguity between 8-digit EAN-8 and UPC-E codes.  When the
+    scanner reported a symbology that doesn't carry product numbers (Code 128,
+    Code 39, QR, Data Matrix, ...), no number of any length is read as a
+    product barcode: a serial number in one stays "other", so it is never
+    sent to online catalogs, even when its last digit happens to be a valid
+    check digit.  Any other hint, such as ``manual`` (a number typed into the
+    scanner) or ``unknown``, counts as no hint at all.
     """
     raw = re.sub(r"[\s-]", "", (value or "").strip())
     if not _DIGITS.match(raw):
         return Barcode(raw=raw, symbology="other", gtin14=None, valid=bool(raw))
     n = len(raw)
-    if hint and hint.lower().replace("-", "_") == "upc_e" and n in (6, 7, 8):
+    sym = hint.strip().lower().replace("-", "_") if hint else None
+    if sym in NON_PRODUCT_SYMBOLOGIES:
+        return Barcode(raw=raw, symbology="other", gtin14=None, valid=True)
+    if sym not in PRODUCT_SYMBOLOGIES:
+        sym = None  # typed by hand, or a value no scanner reports
+    if sym == "upc_e" and n in (6, 7, 8):
         upca = upce_to_upca(raw)
         if upca:
             return Barcode(raw=raw, symbology="upc_e", gtin14=upca.zfill(14), valid=True)

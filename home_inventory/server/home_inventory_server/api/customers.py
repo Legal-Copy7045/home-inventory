@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -283,6 +283,7 @@ def job_ticket(job_id: int, request: Request, base: str | None = None, actor: Ac
 
 
 class ReserveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     item_id: int
     quantity: int = Field(ge=1, le=100000)
     note: str | None = Field(default=None, max_length=300)

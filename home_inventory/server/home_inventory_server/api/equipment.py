@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -81,8 +81,9 @@ def service_history(item_id: int, actor: Actor = Depends(current_actor), db: Ses
 
 
 @router.get("/items/{item_id}/worth-fixing")
-def worth_fixing(item_id: int, repair_cost: str, actor: Actor = Depends(current_actor),
+def worth_fixing(item_id: int, repair_cost: str, actor: Actor = Depends(require_member),
                  db: Session = Depends(get_db)):
+    """Members only: the answer states the price paid and the AI value estimate."""
     item = _get_or_404(db, Item, item_id)
     try:
         cost = Decimal(repair_cost.replace(",", "").strip())
@@ -210,6 +211,7 @@ def voice_maintenance(kind: Literal["due", "parts", "have_parts", "last_done", "
 
 
 class EntityIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     entity_id: str = Field(min_length=3, max_length=255)
     purpose: Literal["runtime", "usage", "battery", "energy", "power", "status", "other"]
     label: str | None = Field(default=None, max_length=80)
@@ -268,11 +270,13 @@ def unlink_equipment_entity(item_id: int, entity_id: str, request: Request, acto
 
 
 class ManualRank(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     attachment_id: int
     role: Literal["operator", "engine", "service", "parts", "other"] | None = None
 
 
 class ManualOrderIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     order: list[ManualRank] = Field(min_length=1, max_length=50)
 
 

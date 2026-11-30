@@ -32,10 +32,10 @@ interface Row {
 interface Report {
   currency: string;
   count: number;
-  total_value: string;
-  unvalued: number;
+  total_value: string | null;
+  unvalued: number | null;
   estimated_unvalued_total?: string;
-  groups: { room: string; count: number; value: string; items: Row[] }[];
+  groups: { room: string; count: number; value: string | null; items: Row[] }[];
 }
 
 /**
@@ -91,8 +91,8 @@ export default function ReportPage() {
             <h2 className="print-only">Home inventory{place ? ` — ${place.label}` : ""}{category ? ` — ${category}` : ""}</h2>
             <div className="grid stats">
               <div className="stat"><div className="v">{r.count}</div><div className="l">Items</div></div>
-              <div className="stat"><div className="v" style={{ fontSize: "1.2rem" }}>{money(r.total_value, r.currency)}</div><div className="l">Recorded value</div></div>
-              {r.unvalued > 0 && <div className="stat"><div className="v">{r.unvalued}</div><div className="l">Without a price</div></div>}
+              {r.total_value !== null && <div className="stat"><div className="v" style={{ fontSize: "1.2rem" }}>{money(r.total_value, r.currency)}</div><div className="l">Recorded value</div></div>}
+              {(r.unvalued ?? 0) > 0 && <div className="stat"><div className="v">{r.unvalued}</div><div className="l">Without a price</div></div>}
               {Number(r.estimated_unvalued_total || 0) > 0 && <div className="stat"><div className="v" style={{ fontSize: "1.2rem" }}>≈ {money(r.estimated_unvalued_total!, r.currency)}</div><div className="l">AI estimate for items without a price</div></div>}
             </div>
             <p className="muted print-only">Generated {new Date().toLocaleString()}</p>
@@ -102,7 +102,7 @@ export default function ReportPage() {
               <button type="button" className="card-title room-toggle" style={{ padding: "14px 16px 0" }} aria-expanded={shown(g.room)}
                 onClick={() => narrow && toggle(g.room)} disabled={!narrow}>
                 <h2>{g.room}</h2>
-                <span className="muted">{g.count} item{g.count === 1 ? "" : "s"} · {money(g.value, r.currency)}</span>
+                <span className="muted">{g.count} item{g.count === 1 ? "" : "s"}{g.value !== null ? ` · ${money(g.value, r.currency)}` : ""}</span>
               </button>
               {shown(g.room) && <ul className="list">
                 {g.items.map((it) => (

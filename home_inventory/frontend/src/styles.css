@@ -75,6 +75,12 @@ small, .muted { color: var(--muted); }
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  /* A shadow along the bottom edge while the menu scrolls further (CSS-only scroll shadow:
+     the "local" cover scrolls with the menu and hides the shadow once the end is in view). */
+  background:
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 40px no-repeat local,
+    linear-gradient(transparent, rgba(0, 0, 0, 0.14)) bottom / 100% 28px no-repeat scroll,
+    var(--surface);
 }
 .sidebar .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 6px 10px 16px; }
 .sidebar a {

@@ -1,7 +1,7 @@
 # Stable IDs for the walkthrough checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: U
-next: 454
+next: 478
 ids:
   U0001:
     key: console:desktop:/
@@ -18,6 +18,7 @@ ids:
   U0005:
     key: console:desktop:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0006:
     key: console:desktop:/care
     added: '2026-11-26'
@@ -39,9 +40,11 @@ ids:
   U0012:
     key: console:desktop:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0013:
     key: console:desktop:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0014:
     key: console:desktop:/equipment
     added: '2026-11-26'
@@ -64,6 +67,7 @@ ids:
   U0020:
     key: console:desktop:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0021:
     key: console:desktop:/loans
     added: '2026-11-26'
@@ -114,6 +118,7 @@ ids:
   U0036:
     key: console:desktop:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0037:
     key: console:desktop:/todo
     added: '2026-11-26'
@@ -142,6 +147,7 @@ ids:
   U0045:
     key: console:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0046:
     key: console:phone:/care
     added: '2026-11-26'
@@ -163,9 +169,11 @@ ids:
   U0052:
     key: console:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0053:
     key: console:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0054:
     key: console:phone:/equipment
     added: '2026-11-26'
@@ -188,6 +196,7 @@ ids:
   U0060:
     key: console:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0061:
     key: console:phone:/loans
     added: '2026-11-26'
@@ -237,6 +246,7 @@ ids:
   U0076:
     key: console:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0077:
     key: console:phone:/todo
     added: '2026-11-26'
@@ -265,6 +275,7 @@ ids:
   U0085:
     key: hscroll:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0086:
     key: hscroll:phone:/care
     added: '2026-11-26'
@@ -286,9 +297,11 @@ ids:
   U0092:
     key: hscroll:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0093:
     key: hscroll:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0094:
     key: hscroll:phone:/equipment
     added: '2026-11-26'
@@ -311,6 +324,7 @@ ids:
   U0100:
     key: hscroll:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0101:
     key: hscroll:phone:/loans
     added: '2026-11-26'
@@ -360,6 +374,7 @@ ids:
   U0116:
     key: hscroll:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0117:
     key: hscroll:phone:/todo
     added: '2026-11-26'
@@ -405,6 +420,7 @@ ids:
   U0131:
     key: menu-heading:desktop:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0132:
     key: menu-heading:desktop:/care
     added: '2026-11-26'
@@ -417,9 +433,11 @@ ids:
   U0135:
     key: menu-heading:desktop:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0136:
     key: menu-heading:desktop:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0137:
     key: menu-heading:desktop:/equipment
     added: '2026-11-26'
@@ -433,6 +451,7 @@ ids:
   U0140:
     key: menu-heading:desktop:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0141:
     key: menu-heading:desktop:/loans
     added: '2026-11-26'
@@ -468,6 +487,7 @@ ids:
   U0151:
     key: menu-heading:desktop:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0152:
     key: menu-heading:desktop:/todo
     added: '2026-11-26'
@@ -493,6 +513,7 @@ ids:
   U0159:
     key: menu-heading:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0160:
     key: menu-heading:phone:/care
     added: '2026-11-26'
@@ -505,9 +526,11 @@ ids:
   U0163:
     key: menu-heading:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0164:
     key: menu-heading:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0165:
     key: menu-heading:phone:/equipment
     added: '2026-11-26'
@@ -521,6 +544,7 @@ ids:
   U0168:
     key: menu-heading:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0169:
     key: menu-heading:phone:/loans
     added: '2026-11-26'
@@ -555,6 +579,7 @@ ids:
   U0179:
     key: menu-heading:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0180:
     key: menu-heading:phone:/todo
     added: '2026-11-26'
@@ -579,6 +604,7 @@ ids:
   U0187:
     key: menu-redirect:desktop:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0188:
     key: menu-redirect:desktop:/care
     added: '2026-11-26'
@@ -591,9 +617,11 @@ ids:
   U0191:
     key: menu-redirect:desktop:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0192:
     key: menu-redirect:desktop:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0193:
     key: menu-redirect:desktop:/equipment
     added: '2026-11-26'
@@ -607,6 +635,7 @@ ids:
   U0196:
     key: menu-redirect:desktop:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0197:
     key: menu-redirect:desktop:/loans
     added: '2026-11-26'
@@ -642,6 +671,7 @@ ids:
   U0207:
     key: menu-redirect:desktop:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0208:
     key: menu-redirect:desktop:/todo
     added: '2026-11-26'
@@ -667,6 +697,7 @@ ids:
   U0215:
     key: menu-redirect:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0216:
     key: menu-redirect:phone:/care
     added: '2026-11-26'
@@ -679,9 +710,11 @@ ids:
   U0219:
     key: menu-redirect:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0220:
     key: menu-redirect:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0221:
     key: menu-redirect:phone:/equipment
     added: '2026-11-26'
@@ -695,6 +728,7 @@ ids:
   U0224:
     key: menu-redirect:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0225:
     key: menu-redirect:phone:/loans
     added: '2026-11-26'
@@ -729,6 +763,7 @@ ids:
   U0235:
     key: menu-redirect:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0236:
     key: menu-redirect:phone:/todo
     added: '2026-11-26'
@@ -753,6 +788,7 @@ ids:
   U0243:
     key: overflow:desktop:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0244:
     key: overflow:desktop:/care
     added: '2026-11-26'
@@ -774,9 +810,11 @@ ids:
   U0250:
     key: overflow:desktop:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0251:
     key: overflow:desktop:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0252:
     key: overflow:desktop:/equipment
     added: '2026-11-26'
@@ -799,6 +837,7 @@ ids:
   U0258:
     key: overflow:desktop:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0259:
     key: overflow:desktop:/loans
     added: '2026-11-26'
@@ -849,6 +888,7 @@ ids:
   U0274:
     key: overflow:desktop:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0275:
     key: overflow:desktop:/todo
     added: '2026-11-26'
@@ -877,6 +917,7 @@ ids:
   U0283:
     key: overflow:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0284:
     key: overflow:phone:/care
     added: '2026-11-26'
@@ -898,9 +939,11 @@ ids:
   U0290:
     key: overflow:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0291:
     key: overflow:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0292:
     key: overflow:phone:/equipment
     added: '2026-11-26'
@@ -923,6 +966,7 @@ ids:
   U0298:
     key: overflow:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0299:
     key: overflow:phone:/loans
     added: '2026-11-26'
@@ -972,6 +1016,7 @@ ids:
   U0314:
     key: overflow:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0315:
     key: overflow:phone:/todo
     added: '2026-11-26'
@@ -999,6 +1044,7 @@ ids:
   U0323:
     key: refused:desktop:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0324:
     key: refused:desktop:/care
     added: '2026-11-26'
@@ -1020,9 +1066,11 @@ ids:
   U0330:
     key: refused:desktop:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0331:
     key: refused:desktop:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0332:
     key: refused:desktop:/equipment
     added: '2026-11-26'
@@ -1045,6 +1093,7 @@ ids:
   U0338:
     key: refused:desktop:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0339:
     key: refused:desktop:/loans
     added: '2026-11-26'
@@ -1095,6 +1144,7 @@ ids:
   U0354:
     key: refused:desktop:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0355:
     key: refused:desktop:/todo
     added: '2026-11-26'
@@ -1123,6 +1173,7 @@ ids:
   U0363:
     key: refused:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0364:
     key: refused:phone:/care
     added: '2026-11-26'
@@ -1144,9 +1195,11 @@ ids:
   U0370:
     key: refused:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0371:
     key: refused:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0372:
     key: refused:phone:/equipment
     added: '2026-11-26'
@@ -1169,6 +1222,7 @@ ids:
   U0378:
     key: refused:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0379:
     key: refused:phone:/loans
     added: '2026-11-26'
@@ -1218,6 +1272,7 @@ ids:
   U0394:
     key: refused:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0395:
     key: refused:phone:/todo
     added: '2026-11-26'
@@ -1246,6 +1301,7 @@ ids:
   U0403:
     key: tap-targets:phone:/capture
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0404:
     key: tap-targets:phone:/care
     added: '2026-11-26'
@@ -1267,9 +1323,11 @@ ids:
   U0410:
     key: tap-targets:phone:/deleted
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0411:
     key: tap-targets:phone:/duplicates
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0412:
     key: tap-targets:phone:/equipment
     added: '2026-11-26'
@@ -1292,6 +1350,7 @@ ids:
   U0418:
     key: tap-targets:phone:/labels
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0419:
     key: tap-targets:phone:/loans
     added: '2026-11-26'
@@ -1341,6 +1400,7 @@ ids:
   U0434:
     key: tap-targets:phone:/tags
     added: '2026-11-26'
+    retired: '2026-11-30'
   U0435:
     key: tap-targets:phone:/todo
     added: '2026-11-26'
@@ -1356,7 +1416,7 @@ ids:
   U0439:
     key: crawl
     added: '2026-11-26'
-    retired: '2026-11-26'
+    retired: '2026-11-30'
   U0440:
     key: console:phone:(Add button)
     added: '2026-11-26'
@@ -1413,3 +1473,75 @@ ids:
     key: tap-targets:phone:(More button)
     added: '2026-11-26'
     retired: '2026-11-26'
+  U0454:
+    key: console:desktop:/cleanup
+    added: '2026-11-30'
+  U0455:
+    key: console:desktop:/labels-tags
+    added: '2026-11-30'
+  U0456:
+    key: console:phone:/cleanup
+    added: '2026-11-30'
+  U0457:
+    key: console:phone:/labels-tags
+    added: '2026-11-30'
+  U0458:
+    key: hscroll:phone:/cleanup
+    added: '2026-11-30'
+  U0459:
+    key: hscroll:phone:/labels-tags
+    added: '2026-11-30'
+  U0460:
+    key: menu-heading:desktop:/cleanup
+    added: '2026-11-30'
+  U0461:
+    key: menu-heading:desktop:/labels-tags
+    added: '2026-11-30'
+  U0462:
+    key: menu-heading:phone:/cleanup
+    added: '2026-11-30'
+  U0463:
+    key: menu-heading:phone:/labels-tags
+    added: '2026-11-30'
+  U0464:
+    key: menu-redirect:desktop:/cleanup
+    added: '2026-11-30'
+  U0465:
+    key: menu-redirect:desktop:/labels-tags
+    added: '2026-11-30'
+  U0466:
+    key: menu-redirect:phone:/cleanup
+    added: '2026-11-30'
+  U0467:
+    key: menu-redirect:phone:/labels-tags
+    added: '2026-11-30'
+  U0468:
+    key: overflow:desktop:/cleanup
+    added: '2026-11-30'
+  U0469:
+    key: overflow:desktop:/labels-tags
+    added: '2026-11-30'
+  U0470:
+    key: overflow:phone:/cleanup
+    added: '2026-11-30'
+  U0471:
+    key: overflow:phone:/labels-tags
+    added: '2026-11-30'
+  U0472:
+    key: refused:desktop:/cleanup
+    added: '2026-11-30'
+  U0473:
+    key: refused:desktop:/labels-tags
+    added: '2026-11-30'
+  U0474:
+    key: refused:phone:/cleanup
+    added: '2026-11-30'
+  U0475:
+    key: refused:phone:/labels-tags
+    added: '2026-11-30'
+  U0476:
+    key: tap-targets:phone:/cleanup
+    added: '2026-11-30'
+  U0477:
+    key: tap-targets:phone:/labels-tags
+    added: '2026-11-30'

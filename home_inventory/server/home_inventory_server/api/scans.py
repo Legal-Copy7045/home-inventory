@@ -6,10 +6,10 @@ import asyncio
 import calendar
 import logging
 from datetime import date
-from typing import Any, Literal
+from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -47,16 +47,22 @@ def ai_status(request: Request, actor: Actor = Depends(current_actor)):
     return _state(request).ai.describe()
 
 
+class IdentifyItemIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    attachment_id: int
+    hint: str | None = Field(default=None, max_length=500)
+
+
 @router.post("/ai/identify-item")
-async def ai_identify_item(body: dict[str, Any], request: Request, actor: Actor = Depends(require_member), db: Session = Depends(get_db)):
+async def ai_identify_item(body: IdentifyItemIn, request: Request, actor: Actor = Depends(require_member), db: Session = Depends(get_db)):
     st = _state(request)
-    att = db.get(Attachment, int(body.get("attachment_id") or 0))
+    att = db.get(Attachment, body.attachment_id)
     if att is None or att.kind is not AttachmentKind.photo:
         raise HTTPException(404, "Photo not found")
     _limit(request, actor, "ai")
     data = st.media.read(att.stored_path)
     try:
-        res = await asyncio.to_thread(st.ai.identify_item, data, (body.get("hint") or None))
+        res = await asyncio.to_thread(st.ai.identify_item, data, (body.hint or None))
     except AIUnavailable as err:
         raise HTTPException(503, str(err)) from err
     except AIFailed as err:
@@ -68,6 +74,7 @@ async def ai_identify_item(body: dict[str, Any], request: Request, actor: Actor 
 
 
 class ReceiptIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     attachment_id: int
 
 

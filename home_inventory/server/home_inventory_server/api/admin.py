@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 from starlette.background import BackgroundTask
 
 from .. import audit
-from ..auth import Actor, current_actor, effective_role, get_db, require_admin, unnamed
+from ..auth import Actor, automatic_role, current_actor, effective_role, get_db, require_admin, unnamed
 from ..models import (
     Attachment,
     Container,
@@ -29,6 +29,7 @@ from ..models import (
     Setting,
     User,
 )
+from ..privacy import can_view_value
 from ..schemas import (
     SettingsIn,
     UserRoleIn,
@@ -87,7 +88,8 @@ def history(
     if before_id:
         stmt = stmt.where(HistoryEvent.id < before_id)
     rows = db.scalars(stmt.order_by(HistoryEvent.id.desc()).limit(limit)).all()
-    return {"events": [stats_svc.history_out(h) for h in rows], "next_before_id": rows[-1].id if len(rows) == limit else None}
+    hide = not can_view_value(db)
+    return {"events": [stats_svc.history_out(h, hide_value=hide) for h in rows], "next_before_id": rows[-1].id if len(rows) == limit else None}
 
 
 @router.get("/trash")
@@ -151,11 +153,17 @@ def users(request: Request, actor: Actor = Depends(require_admin), db: Session =
 
 
 @router.patch("/users/{user_id}")
-def set_user_role(user_id: int, data: UserRoleIn, actor: Actor = Depends(require_admin), db: Session = Depends(get_db)):
+def set_user_role(user_id: int, data: UserRoleIn, request: Request, actor: Actor = Depends(require_admin),
+                  db: Session = Depends(get_db)):
     u = db.get(User, user_id)
     if u is None:
         raise HTTPException(404, "User not found")
     if u.id == actor.user_id and data.role not in (None, Role.admin):
+        raise HTTPException(409, "You cannot remove your own administrator role")
+    # "Automatic" for yourself is only allowed when it would still make you an
+    # administrator (a Home Assistant administrator, or listed in admin_users).
+    if u.id == actor.user_id and data.role is None and automatic_role(
+            u, _state(request).settings, match_username=actor.match_username) is not Role.admin:
         raise HTTPException(409, "You cannot remove your own administrator role")
     before = u.role_override.value if u.role_override else None
     u.role_override = data.role
@@ -180,6 +188,7 @@ def get_settings(request: Request, actor: Actor = Depends(current_actor), db: Se
         "warranty_notice_days": st.settings.warranty_notice_days,
         "maintenance_auto_shopping": maintenance_notices.auto_shopping(db),
         "hemisphere": (db.get(Setting, "hemisphere").value if db.get(Setting, "hemisphere") else None) or "north",
+        "menu_layout": stats_svc.menu_layout(db),
         "mode": st.settings.mode,
         "version": st.version,
     }
@@ -270,4 +279,4 @@ async def event_stream(request: Request, actor: Actor = Depends(current_actor)):
         finally:
             st.bus.unsubscribe(queue)
 
-    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

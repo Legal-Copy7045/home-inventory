@@ -1,7 +1,7 @@
 # Stable IDs for the ux-findings checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: W
-next: 36
+next: 105
 ids:
   W0001:
     key: merge:equipment-and-maintenance-repairs-are-two-menu-entries-for-one-domain
@@ -108,3 +108,210 @@ ids:
   W0035:
     key: keep-separate:keep-scan-and-quick-photos-as-separate-camera-screens
     added: '2026-11-26'
+  W0036:
+    key: other:detail-pages-show-a-bare-boot-error-failed-to-fetch-so-read-only-refusals-can-t-
+    added: '2026-11-30'
+  W0037:
+    key: dead-end:boot-error-screen-has-no-navigation
+    added: '2026-11-30'
+  W0038:
+    key: keep-separate:keep-customer-and-repair-data-hidden-from-read-only-separate-from-pages-they-can
+    added: '2026-11-30'
+  W0039:
+    key: other:activity-history-open-to-read-only-could-name-customers-or-repair-jobs-not-verif
+    added: '2026-11-30'
+  W0040:
+    key: layout:sidebar-is-longer-than-the-900px-viewport-reports-manage-and-settings-are-clippe
+    added: '2026-11-30'
+  W0041:
+    key: duplicate:quick-photos-and-to-sort-finish-are-two-entries-for-one-workflow
+    added: '2026-11-30'
+  W0042:
+    key: duplicate:needs-attention-restock-shopping-and-home-overlap
+    added: '2026-11-30'
+  W0043:
+    key: naming:restock-shopping-has-three-tabs-with-unclear-names
+    added: '2026-11-30'
+  W0044:
+    key: duplicate:maintenance-reports-reachable-from-three-places-with-near-identical-names
+    added: '2026-11-30'
+  W0045:
+    key: dead-end:loans-borrowed-has-no-way-to-lend-something
+    added: '2026-11-30'
+  W0046:
+    key: layout:loan-card-layout-is-broken-at-desktop-width
+    added: '2026-11-30'
+  W0047:
+    key: duplicate:nfc-tags-and-print-labels-are-managed-in-three-places
+    added: '2026-11-30'
+  W0048:
+    key: placement:admin-tools-sit-in-the-daily-inventory-group
+    added: '2026-11-30'
+  W0049:
+    key: placement:read-only-sees-task-queues-and-a-print-tool-it-can-t-act-on
+    added: '2026-11-30'
+  W0050:
+    key: naming:inconsistent-page-titles-headings-and-names
+    added: '2026-11-30'
+  W0051:
+    key: layout:settings-is-one-long-page-with-unrelated-sections
+    added: '2026-11-30'
+  W0052:
+    key: long-flow:repair-flow-takes-5-taps-lending-and-restock-3-4
+    added: '2026-11-30'
+  W0053:
+    key: layout:home-search-pattern-differs-from-other-pages-long-lists-have-no-paging-read-only
+    added: '2026-11-30'
+  W0054:
+    key: keep-separate:keep-items-containers-locations-kits-and-visual-maps-as-separate-pages
+    added: '2026-11-30'
+  W0055:
+    key: long-flow:detail-pages-not-captured-in-the-phone-walkthrough-failed-to-fetch-on-cold-deep-
+    added: '2026-11-30'
+  W0056:
+    key: duplicate:dashboard-repeats-the-search-bar-needs-attention-check-inventory-and-quick-photo
+    added: '2026-11-30'
+  W0057:
+    key: layout:tab-strips-are-clipped-at-390px-and-hide-tabs-without-any-cue
+    added: '2026-11-30'
+  W0058:
+    key: naming:several-menu-names-mix-two-jobs-or-differ-from-the-page-heading
+    added: '2026-11-30'
+  W0059:
+    key: placement:menu-has-27-entries-in-four-groups-garage-tasks-aren-t-first-and-menu-is-a-group
+    added: '2026-11-30'
+  W0060:
+    key: dead-end:scan-and-quick-photos-show-a-camera-box-and-no-recovery-when-there-is-no-camera-
+    added: '2026-11-30'
+  W0061:
+    key: long-flow:print-labels-opens-on-a-long-settings-form-the-label-list-and-create-pdf-are-far
+    added: '2026-11-30'
+  W0062:
+    key: layout:items-list-is-very-long-with-no-jump-to-top-duplicate-links-at-the-bottom
+    added: '2026-11-30'
+  W0063:
+    key: duplicate:collect-and-nfc-tag-actions-offered-twice
+    added: '2026-11-30'
+  W0064:
+    key: keep-separate:keep-scan-search-and-add-as-separate-bottom-bar-entries
+    added: '2026-11-30'
+  W0065:
+    key: keep-separate:keep-equipment-separate-from-items-and-loans-separate-from-put-away
+    added: '2026-11-30'
+  W0066:
+    key: layout:equipment-page-is-one-very-long-scroll-with-small-actions
+    added: '2026-11-30'
+  W0067:
+    key: placement:settings-is-long-for-admins-and-nearly-empty-for-member-and-read-only
+    added: '2026-11-30'
+  W0068:
+    key: placement:read-only-menu-offers-print-labels-and-check-inventory-whose-main-action-they-ca
+    added: '2026-11-30'
+  W0069:
+    key: other:members-see-clean-up-pages-possible-duplicates-recently-deleted-categories-with-
+    added: '2026-11-30'
+  W0070:
+    key: layout:at-1280x900-the-sidebar-cuts-off-after-labels-tags-settings-reports-clean-up-and
+    added: '2026-11-30'
+  W0071:
+    key: placement:set-up-holds-things-that-are-not-set-up-reports-and-activity-history
+    added: '2026-11-30'
+  W0072:
+    key: duplicate:maintenance-reports-has-two-entry-points-reports-and-a-button-on-equipment-repai
+    added: '2026-11-30'
+  W0073:
+    key: naming:the-quick-photos-menu-entry-opens-a-page-headed-to-sort-which-has-its-own-quick-
+    added: '2026-11-30'
+  W0074:
+    key: naming:restock-2-buttons-have-no-words-their-accessible-name-is-just-the-number
+    added: '2026-11-30'
+  W0075:
+    key: long-flow:labels-tags-create-pdf-is-only-at-the-bottom-of-a-2574-px-page-below-the-whole-l
+    added: '2026-11-30'
+  W0076:
+    key: long-flow:no-way-to-add-equipment-from-the-equipment-page-a-detour-through-an-item
+    added: '2026-11-30'
+  W0077:
+    key: naming:item-page-the-settings-button-in-the-restock-card-is-easy-to-mistake-for-the-app
+    added: '2026-11-30'
+  W0078:
+    key: naming:for-members-settings-is-a-read-only-info-page-with-nothing-to-set
+    added: '2026-11-30'
+  W0079:
+    key: layout:scan-page-has-no-page-heading
+    added: '2026-11-30'
+  W0080:
+    key: dead-end:customer-and-repair-pages-show-read-only-only-a-one-line-refusal-on-an-empty-pag
+    added: '2026-11-30'
+  W0081:
+    key: keep-separate:keep-customers-and-repairs-separate-from-the-household-inventory-and-hidden-from
+    added: '2026-11-30'
+  W0082:
+    key: keep-separate:keep-needs-attention-check-inventory-and-put-away-route-as-separate-entries
+    added: '2026-11-30'
+  W0083:
+    key: duplicate:home-quick-tiles-repeat-menu-entries-that-are-visible-right-next-to-them-on-desk
+    added: '2026-11-30'
+  W0084:
+    key: naming:item-page-shows-receipts-documents-as-a-section-for-read-only-but-as-an-receipt-
+    added: '2026-11-30'
+  W0085:
+    key: naming:quick-photos-names-two-different-places-the-camera-add-sheet-and-the-sort-finish
+    added: '2026-11-30'
+  W0086:
+    key: dead-end:read-only-users-see-places-to-check-on-needs-attention-but-tapping-a-place-gets-
+    added: '2026-11-30'
+  W0087:
+    key: long-flow:every-titled-section-of-the-more-sheet-starts-folded-so-any-menu-page-is-3-taps-
+    added: '2026-11-30'
+  W0088:
+    key: long-flow:camera-capture-from-the-menu-takes-4-taps-instead-of-2
+    added: '2026-11-30'
+  W0089:
+    key: duplicate:maintenance-reports-are-reached-from-two-hubs-and-reports-holds-three-maintenanc
+    added: '2026-11-30'
+  W0090:
+    key: naming:set-up-section-for-read-only-users-holds-only-reports-categories-and-activity-hi
+    added: '2026-11-30'
+  W0091:
+    key: naming:equipment-repairs-for-read-only-users-has-no-repairs
+    added: '2026-11-30'
+  W0092:
+    key: naming:container-contents-380-counts-units-while-the-checklist-says-3-items
+    added: '2026-11-30'
+  W0093:
+    key: duplicate:two-buttons-on-the-container-page-add-an-nfc-tag
+    added: '2026-11-30'
+  W0094:
+    key: placement:container-edit-print-label-add-photo-and-delete-sit-at-the-very-bottom-of-a-long
+    added: '2026-11-30'
+  W0095:
+    key: layout:restock-buttons-are-labelled-only-2-3-for-sighted-users-and-screen-readers-alike
+    added: '2026-11-30'
+  W0096:
+    key: layout:list-rows-for-same-named-things-carry-no-place-so-repeated-rows-cannot-be-told-a
+    added: '2026-11-30'
+  W0097:
+    key: placement:cancel-job-sits-among-the-everyday-repair-status-chips
+    added: '2026-11-30'
+  W0098:
+    key: placement:scan-mode-buttons-sit-at-the-top-of-the-screen-out-of-thumb-reach
+    added: '2026-11-30'
+  W0099:
+    key: naming:detail-pages-titled-with-the-plural-list-name-a-location-reads-locations-a-map-r
+    added: '2026-11-30'
+  W0100:
+    key: naming:item-page-restock-card-has-a-settings-button-the-same-word-as-the-app-s-settings
+    added: '2026-11-30'
+  W0101:
+    key: layout:read-only-check-page-says-tick-what-s-here-correct-counts-mark-what-s-missing-bu
+    added: '2026-11-30'
+  W0102:
+    key: keep-separate:keep-the-add-sheet-and-the-more-menu-separate-and-keep-search-on-both-home-and-t
+    added: '2026-11-30'
+  W0103:
+    key: keep-separate:keep-the-item-record-and-the-equipment-page-separate-and-needs-attention-and-the
+    added: '2026-11-30'
+  W0104:
+    key: other:full-page-phone-screenshots-show-the-fixed-bottom-bar-in-the-middle-of-the-page
+    added: '2026-11-30'

@@ -12,16 +12,19 @@ A household inventory you open from the Home Assistant sidebar.
 
 ## The menu
 
-The menu is grouped:
+The menu is grouped by what you're doing:
 
-- **Top:** Dashboard, Needs attention, Add item, Scan, Quick photos, **To sort & finish** (photos waiting to be put away, and items waiting for details, as two tabs), **Restock & shopping** and **Equipment & repairs** (tabs for your equipment, maintenance, repair jobs and customers).
-- **Inventory:** Items, Containers, Locations, Kits, Visual maps, Check inventory, Loans & borrowed, Put-away route, Print labels, NFC tags.
-- **Reports:** one page with every report: the inventory report, maintenance reports, season mode, the maintenance plan and guide, and warranties & expiry.
-- **Manage:** Categories, Activity history, Possible duplicates, Recently deleted (the only trash: restore items and containers; administrators can delete for good) and Settings. **Admin** holds Voice history.
+- **Top:** Home, Needs attention, Add item, Scan.
+- **Do now:** **Quick photos** (take photos, then the To sort and To finish tabs: photos waiting to be put away and items waiting for details), Put-away route, Check inventory.
+- **Find:** Items, Containers, Locations, Kits, Visual maps.
+- **Look after:** **Equipment & repairs** (tabs for your equipment, maintenance, repair jobs and customers), Restock & shopping, Loans & borrowed.
+- **Reports & history:** Reports (every report on one page; the maintenance ones together under *Maintenance*), Activity history.
+- **Set up:** **Labels & tags** (print labels and NFC tags), Categories, **Clean-up** (possible duplicates, and recently deleted: the only trash, where you restore items and containers and administrators delete for good), Settings (for members, **Account & about**: who you are and what the App is set up with), and for administrators Voice history.
 - On a phone, the bottom bar has Home, Search, **+** (Add item, Quick photos or Add container), Scan and More.
-- **Admin:** Print labels, NFC tags, Activity history, Categories, Voice history, Possible duplicates, Recently deleted and Settings.
+- Read-only users don't see the pages they can't act on (Labels & tags, Check inventory, Settings) or what the household's things are worth. They find Categories under **Find**, and the equipment page is called **Equipment & maintenance** for them, since they don't see repair jobs.
+- An administrator can switch back to the previous menu in **Settings → Menu**; every old page address still works.
 
-Tap a section's heading to fold it away or open it, including the section you're in; the menu remembers your choice. Going to a page opens its section again.
+Tap a section's heading to fold it away or open it, including the section you're in; the menu remembers your choice. Going to a page opens its section again. On a phone, the **More** menu starts with every section open, apart from any you folded.
 
 On an item page, **Previous** and **Next** step through the list you came from (the Items page with its search and filters, or the inventory report), or the whole inventory by name. In the inventory report, tap an item's name to open it.
 ## Configuration
@@ -61,7 +64,7 @@ People are identified by their Home Assistant login, and the history records who
 
 ## Categories
 
-Items choose their category from a fixed list; you can't type a new one on an item. Administrators keep the list under **Manage → Categories**:
+Items choose their category from a fixed list; you can't type a new one on an item. Administrators keep the list under **Set up → Categories**:
 
 - **Add** a category, **rename** one, or add **"also known as"** names (used by search and to match suggestions).
 - **Merge** two that mean the same: merging *Kitchenware* into *Kitchen & Dining* moves every Kitchenware item across and keeps "Kitchenware" as an also-known-as name, so later AI or barcode suggestions of "Kitchenware" go into Kitchen & Dining.
@@ -105,7 +108,7 @@ When it's filled in, photograph each page (or scan them to one PDF) and tap **Re
 
 ## Possible duplicates
 
-**Manage → Possible duplicates** suggests pairs of products that are probably the same thing: the same barcode, the same maker and model, similar names, or **photos that look the same** even when the names differ ("Black hard case" and "DeWalt carry box"). Each side shows its photos: tap one to see it full size (swipe or use the arrows for the others). **Merge into this one** (on the one you want to keep) moves everything from the other onto it; **Not the same thing** stops suggesting that pair. When you merge, you're asked what to do where both were kept in the same place: **Add them together** (two boxes of screws, 2 and 3, become one record of 5), **It's the same thing recorded twice** (one record with the larger count), or **Keep the records separate**. Things in different places always stay separate records, and a record that's lent out, in use, managed equipment, tagged, in a kit, linked to other items or a customer's is never combined (the App says which were kept apart).
+**Set up → Clean-up → Possible duplicates** suggests pairs of products that are probably the same thing: the same barcode, the same maker and model, similar names, or **photos that look the same** even when the names differ ("Black hard case" and "DeWalt carry box"). Each side shows its photos: tap one to see it full size (swipe or use the arrows for the others). **Merge into this one** (on the one you want to keep) moves everything from the other onto it; **Not the same thing** stops suggesting that pair. When you merge, you're asked what to do where both were kept in the same place: **Add them together** (two boxes of screws, 2 and 3, become one record of 5), **It's the same thing recorded twice** (one record with the larger count), or **Keep the records separate**. Things in different places always stay separate records, and a record that's lent out, in use, managed equipment, tagged, in a kit, linked to other items or a customer's is never combined (the App says which were kept apart).
 
 ## Quick photos
 

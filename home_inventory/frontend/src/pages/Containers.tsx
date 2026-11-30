@@ -14,6 +14,8 @@ export function ContainersPage() {
   const list = useApi(() => api.get<Container[]>("containers", { q }), [q]);
   const [params] = useSearchParams();
   const [creating, setCreating] = useState(params.get("new") === "1");
+  // "Add container" from the + sheet while already on this page only changes the query.
+  useEffect(() => { if (params.get("new") === "1") setCreating(true); }, [params]);
   const nav = useNavigate();
   return (
     <div className="page">
@@ -84,6 +86,14 @@ export function ContainerFormSheet({ container, onClose, onSaved, initial }: { c
   );
 }
 
+/** "Contents · 3 items (380 pieces)": lines, like the checklist, with the pieces as extra. */
+function contentsTitle(items: { quantity: number }[]) {
+  const pieces = items.reduce((a, i) => a + i.quantity, 0);
+  if (!items.length) return "Contents";
+  const lines = `${items.length} item${items.length === 1 ? "" : "s"}`;
+  return `Contents · ${lines}${pieces !== items.length ? ` (${pieces} piece${pieces === 1 ? "" : "s"})` : ""}`;
+}
+
 export function ContainerDetail() {
   const { id } = useParams();
   const me = useMe();
@@ -93,7 +103,6 @@ export function ContainerDetail() {
   const scans = useApi(() => api.get<Scan[]>(`containers/${id}/scans`), [id]);
   const hist = useApi(() => api.get<{ events: HistoryEvent[] }>("history", { container_id: id, limit: 20 }), [id]);
   const [sheet, setSheet] = useState<null | "edit" | "move" | "qr" | "scan">(params.get("scan") ? "scan" : null);
-  const [tagReq, setTagReq] = useState(0);
   const [scan, setScan] = useState<Scan | null>(null);
   const { busy, run } = useAction();
   const toast = useToast();
@@ -181,7 +190,7 @@ export function ContainerDetail() {
       )}
       {!me.app.ai.enabled && edit && <p className="muted">Photo inventory needs an AI provider (see Settings). You can always add items manually.</p>}
 
-      <Section title={`Contents (${ct.items?.reduce((a, i) => a + i.quantity, 0) || 0})`} tight>
+      <Section title={contentsTitle(ct.items || [])} tight>
         {ct.items?.length || ct.containers?.length ? (
           <>
             {ct.containers?.length ? <div className="list">{ct.containers.map((cc) => <ContainerRow key={`c${cc.id}`} c={cc} />)}</div> : null}
@@ -204,8 +213,8 @@ export function ContainerDetail() {
       )}
       {ct.maps && ct.maps.length > 0 && <Section title="Visual maps">{ct.maps.map((m) => <Link key={m.id} className="btn" to={`/maps/${m.id}`}>{m.title}</Link>)}</Section>}
 
-      <TagsSection targetType="container" targetId={ct.id} name={ct.name} hideWhenEmpty request={tagReq} />
-      {edit && <div className="add-row"><span className="muted">Add:</span><button className="chip" onClick={() => setTagReq((n) => n + 1)}><Plus size={14} /> NFC tag</button></div>}
+      {/* Always shown to members, so its "Assign tag" button is the one way to add a tag. */}
+      <TagsSection targetType="container" targetId={ct.id} name={ct.name} />
       <Section title="Activity" tight>
         <div className="list">{hist.data?.events.map((e) => <li key={e.id}><div className="grow"><div style={{ fontWeight: 500 }}>{e.summary}</div><div className="s">{e.user} · {fmtWhen(e.ts)}</div></div></li>)}</div>
       </Section>

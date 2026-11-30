@@ -181,6 +181,7 @@ export default function ScanPage() {
 
   return (
     <div className="page">
+      <h1>Scan</h1>
       {nfcSupport() !== "no" && !container && <ScanWithPhone />}
       {container ? (
         <div className="scanbar">

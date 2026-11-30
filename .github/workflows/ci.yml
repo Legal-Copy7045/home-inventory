@@ -93,19 +93,21 @@ jobs:
   privacy:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@7702e424ac10ad995596f1f386d0027613a2560e # v1.3.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
 
   privacy-denylist:
     needs: changes
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@7702e424ac10ad995596f1f386d0027613a2560e # v1.3.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
     with: {denylist: true}
-    secrets: inherit
+    # Only the one secret it needs, not every secret of the repository.
+    secrets:
+      PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
 
   secrets:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@7702e424ac10ad995596f1f386d0027613a2560e # v1.3.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
     with: {full-history: "${{ needs.changes.outputs.full == 'true' }}"}
 
   # ---- slow groups: each only when its files changed (or weekly) ----
@@ -167,7 +169,9 @@ jobs:
         run: cd home_inventory/frontend && npm ci && npm run build
       - name: Install Home Assistant test harness and the App backend
         run: |
-          pip install pytest-homeassistant-custom-component
+          # Pinned (it pins Home Assistant itself; the next two installs take exact versions from Home Assistant's
+          # own manifests). Not tracked by Dependabot: see .github/upstreams.yaml.
+          pip install pytest-homeassistant-custom-component==0.13.316
           pip install "$(grep -o 'home-assistant-frontend==[0-9.]*' $(python -c 'import homeassistant,os;print(os.path.dirname(homeassistant.__file__))')/components/frontend/manifest.json)"
           pip install -e home_inventory/server
           # Assist's sentence matcher, at the version Home Assistant uses (checks deploy/assist sentences).
@@ -281,7 +285,7 @@ jobs:
     if: needs.changes.outputs.release == 'true'
     permissions:
       contents: write
-    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@7702e424ac10ad995596f1f386d0027613a2560e # v1.3.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
     with:
       title: "Home Inventory"
 

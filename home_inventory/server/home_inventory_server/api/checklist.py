@@ -6,7 +6,7 @@ import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from ..auth import Actor, current_actor, get_db, require_member
@@ -55,7 +55,7 @@ async def read_checklist(container_id: int, request: Request, file: UploadFile =
         images = cl.page_images(data, file.content_type)
     except cl.ChecklistError as err:
         raise HTTPException(422, str(err)) from err
-    st.rate_limiter.check(actor.user_id, "ai")
+    st.rate_limiter.check(actor.user_id, "ai", cost=len(images))  # one AI request per page
     expected = cl.rows(db, c)
     read, extras = [], []
     try:
@@ -71,6 +71,7 @@ async def read_checklist(container_id: int, request: Request, file: UploadFile =
 
 
 class ChecklistAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     item_id: int
     action: Literal["back", "move", "dispose", "missing", "none"] = "none"
     quantity: int | None = Field(default=None, ge=0, le=100000)
@@ -80,6 +81,7 @@ class ChecklistAction(BaseModel):
 
 
 class ChecklistApplyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     actions: list[ChecklistAction] = Field(min_length=1, max_length=1000)
 
 

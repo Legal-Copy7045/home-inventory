@@ -1,5 +1,10 @@
 # Walkthroughs
 
+| Date (UTC) | Commit | Version | Roles | Pages | UX checks failing | Findings | Report |
+|---|---|---|---|---|---|---|---|
+| 2026-11-30 14:06 | `283b705` | 0.45.0 | 3 | 187 | 0 | 35 | [walkthrough](https://claude.ai/artifact/T4qeorpbaZxovm6mEGQCSt) · [regression](https://claude.ai/artifact/LWhBRxRqqiFXYLgPumHH3r) |
+| 2026-11-30 12:36 | `6b10808` | 0.44.1 | 3 | 207 | 24 | 34 | [walkthrough](https://claude.ai/artifact/T4qeorpbaZxovm6mEGQCSt) · [regression](https://claude.ai/artifact/LWhBRxRqqiFXYLgPumHH3r) |
+
 One line per `/walkthrough` (or `/full-check`) run, newest last. Written by `python3 regression/run.py log`.
 UX check IDs are in `regression/ids/walkthrough.yaml`; proposal IDs in `regression/ids/ux-findings.yaml`.
 

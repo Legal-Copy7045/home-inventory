@@ -118,10 +118,12 @@ export function Spinner() {
 // A role that may not see something: trying again won't help, so no Retry.
 const REFUSED = /read-only access|Administrator access required|need a signed-in/i;
 
-export function ErrorBox({ error, retry }: { error: string | null; retry?: () => void }) {
+/** ``homeLink``: a whole page that was refused offers a way on (Go to Home), not a dead end. */
+export function ErrorBox({ error, retry, homeLink }: { error: string | null; retry?: () => void; homeLink?: boolean }) {
   if (!error) return null;
   if (REFUSED.test(error)) {
-    return <div className="notice" role="status">{/admin/i.test(error) ? "Only administrators can see this." : "This needs member access. Ask an administrator if you should have it."}</div>;
+    const notice = <div className="notice" role="status">{/admin/i.test(error) ? "Only administrators can see this." : "This needs member access. Ask an administrator if you should have it."}</div>;
+    return homeLink ? <>{notice}<p style={{ marginTop: 12 }}><Link className="btn" to="/">Go to Home</Link></p></> : notice;
   }
   return (
     <div className="error" role="alert">

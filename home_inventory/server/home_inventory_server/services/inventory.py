@@ -31,6 +31,7 @@ from ..models import (
     Product,
     User,
 )
+from ..privacy import can_view_value
 from ..schemas import (
     ContainerIn,
     ContainerMoveIn,
@@ -1022,6 +1023,9 @@ def item_out(item: Item, r: Resolver, db: Session | None = None, detail: bool = 
         from .customers import owner_out
 
         out["owner"] = None if household else owner_out(db, item.id)
+    show_value = can_view_value(db)
+    if not show_value:
+        out["purchase_price"] = None
     if detail and db is not None:
         out["product"] = product_out(item.product)
         out.update(
@@ -1031,7 +1035,7 @@ def item_out(item: Item, r: Resolver, db: Session | None = None, detail: bool = 
                 "purchase_date": item.purchase_date.isoformat() if item.purchase_date else None,
                 "retailer": item.retailer,
                 "warranty_start": item.warranty_start.isoformat() if item.warranty_start else None,
-                "ai_metadata": item.ai_metadata,
+                "ai_metadata": item.ai_metadata if show_value else without_value(item.ai_metadata),
                 "created_at": item.created_at.isoformat(),
                 "attachments": [
                     attachment_out(a)
@@ -1042,6 +1046,13 @@ def item_out(item: Item, r: Resolver, db: Session | None = None, detail: bool = 
             }
         )
     return out
+
+
+def without_value(meta: dict[str, Any] | None) -> dict[str, Any] | None:
+    """AI metadata without the AI value estimate (for people who may not see value)."""
+    if not meta or "value_estimate" not in meta:
+        return meta
+    return {k: v for k, v in meta.items() if k != "value_estimate"}
 
 
 def _capture_info(p: Product) -> dict[str, Any] | None:

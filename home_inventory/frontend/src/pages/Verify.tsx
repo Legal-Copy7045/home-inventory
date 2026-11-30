@@ -33,15 +33,18 @@ export function VerifyPage() {
   const nav = useNavigate();
   const toast = useToast();
   const started = useRef(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const scope = (["location", "container", "category"] as const).find((k) => params.get(k));
   useEffect(() => {
     if (id || !scope || started.current) return;
     started.current = true;
     api.post<Check>("verifications", { [`${scope}_id`]: Number(params.get(scope)) })
       .then((c) => nav(`/verify/${c.id}`, { replace: true }))
-      .catch((e) => toast((e as Error).message, true));
+      .catch((e) => { setFailed((e as Error).message); toast((e as Error).message, true); });
   }, [id, scope, params, nav, toast]);
   if (id) return <CheckPage id={Number(id)} />;
+  // Starting a check was refused (read-only users can't): say so, never spin forever.
+  if (scope && failed) return <div className="page"><ErrorBox error={failed} homeLink /></div>;
   if (scope) return <Spinner />;
   return <ChecksHome />;
 }
@@ -146,7 +149,9 @@ function CheckPage({ id }: { id: number }) {
   return (
     <div className="page">
       <h1><ClipboardCheck size={22} style={{ verticalAlign: "-3px" }} /> Check: {d.scope_label}</h1>
-      <p className="muted">{d.finished_at ? `Finished ${fmtDate(d.finished_at)}${d.started_by ? ` by ${d.started_by}` : ""}: ${summaryText(d.summary)}.` : `${done} of ${d.items?.length ?? 0} checked. Tick what's here, correct counts, mark what's missing. Anything you don't check stays as it is.`}</p>
+      <p className="muted">{d.finished_at ? `Finished ${fmtDate(d.finished_at)}${d.started_by ? ` by ${d.started_by}` : ""}: ${summaryText(d.summary)}.`
+        : !edit ? `View only: started${d.started_by ? ` by ${d.started_by}` : ""} on ${fmtDate(d.started_at)}; ${done} of ${d.items?.length ?? 0} checked so far.`
+        : `${done} of ${d.items?.length ?? 0} checked. Tick what's here, correct counts, mark what's missing. Anything you don't check stays as it is.`}</p>
       {d.previous && (
         <div className="notice" style={{ marginBottom: 10 }}>
           Last checked {fmtDate(d.previous.finished_at)}{d.previous.by ? ` by ${d.previous.by}` : ""} ({summaryText(d.previous.summary)}).

@@ -340,7 +340,7 @@ export default function ItemDetail() {
         ) : (
           <p className="muted">No receipts, manuals or warranty documents yet.</p>
         )}
-        {(it.warranty_expires || docs.length > 0) && (
+        {me.can_edit && (it.warranty_expires || docs.length > 0) && (
           <p className="muted" style={{ margin: "8px 0 0" }}>
             Making a warranty claim? <a href={url(`api/v1/items/${it.id}/claim-pack.zip`)} download>Download the claim pack</a> (a summary with the serial number, purchase and warranty details, plus these documents and the photos).
           </p>

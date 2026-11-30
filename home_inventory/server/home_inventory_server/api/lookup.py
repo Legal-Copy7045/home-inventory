@@ -7,7 +7,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,19 @@ router = APIRouter(prefix="/api/v1")
 # ---------------------------------------------------------------------------
 
 
+class _CountedAI:
+    """The AI service for a link import's fallback: each AI request counts in
+    the person's "ai" limit too.  Over the limit, the fallback is skipped
+    (import_from_url keeps what it parsed from the page)."""
+
+    def __init__(self, ai, charge) -> None:
+        self._ai, self._charge = ai, charge
+
+    def extract_product_from_text(self, *args, **kwargs):
+        self._charge()
+        return self._ai.extract_product_from_text(*args, **kwargs)
+
+
 @router.post("/link/import")
 async def link_import(data: LinkImportIn, request: Request, actor: Actor = Depends(require_member), db: Session = Depends(get_db)):
     """Read product details (and the main photo) from a web page for review.
@@ -51,7 +64,7 @@ async def link_import(data: LinkImportIn, request: Request, actor: Actor = Depen
     """
     st = _state(request)
     _limit(request, actor, "weblink")
-    ai = st.ai if st.ai.enabled else None
+    ai = _CountedAI(st.ai, lambda: _limit(request, actor, "ai")) if st.ai.enabled else None
     try:
         page = await asyncio.to_thread(weblink.import_from_url, data.url, ai)
     except weblink.LinkError as err:
@@ -91,6 +104,7 @@ def barcode_lookup(data: BarcodeLookupIn, request: Request, actor: Actor = Depen
 
 
 class UseOneIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     code: str = Field(min_length=1, max_length=100)
     format: str | None = Field(default=None, max_length=30)
     item_id: int | None = None

@@ -25,6 +25,7 @@ import ipaddress
 import json
 import re
 import socket
+import time
 from dataclasses import dataclass, field
 from html import unescape
 from html.parser import HTMLParser
@@ -41,6 +42,9 @@ MAX_PAGE_BYTES = 3 * 1024 * 1024
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_REDIRECTS = 5
 TIMEOUT = 12.0
+# The whole fetch (every redirect hop and every chunk of the body) must finish
+# within this, so a slow site can't hold a worker by trickling bytes.
+TOTAL_DEADLINE = 30.0
 
 
 class LinkError(ValueError):
@@ -52,7 +56,11 @@ class LinkError(ValueError):
 # ---------------------------------------------------------------------------
 
 
-_NAT64 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
+# The well-known NAT64 prefix carries the IPv4 address in its low 32 bits.
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+# Local-use NAT64 (RFC 8215): operator-defined layout, so the IPv4 address it
+# leads to can't be known here. Never followed.
+_NAT64_LOCAL = ipaddress.ip_network("64:ff9b:1::/48")
 
 
 def _embedded_ipv4(addr: ipaddress.IPv4Address | ipaddress.IPv6Address):
@@ -62,7 +70,9 @@ def _embedded_ipv4(addr: ipaddress.IPv4Address | ipaddress.IPv6Address):
         return addr
     if addr.ipv4_mapped:
         return addr.ipv4_mapped
-    if any(addr in net for net in _NAT64) or (int(addr) >> 32 == 0 and int(addr) > 1):
+    if addr in _NAT64_LOCAL:
+        return addr  # not unwrapped: refused by _resolve_public
+    if addr in _NAT64 or (int(addr) >> 32 == 0 and int(addr) > 1):
         return ipaddress.IPv4Address(int(addr) & 0xFFFFFFFF)
     return addr
 
@@ -87,7 +97,7 @@ def _resolve_public(url: str) -> tuple[str, str]:
     for info in infos:
         addr = ipaddress.ip_address(info[4][0].split("%", 1)[0])
         addr = _embedded_ipv4(addr)
-        if not addr.is_global or addr.is_multicast:
+        if not addr.is_global or addr.is_multicast or addr in _NAT64_LOCAL:
             raise LinkError("Links to local or private network addresses are not allowed")
         addresses.append(addr)
     if not addresses:
@@ -100,7 +110,7 @@ def _check_host(url: str) -> None:
     _resolve_public(url)
 
 
-def _pinned_request(client: httpx.Client, url: str) -> tuple[httpx.Request, str]:
+def _pinned_request(client: httpx.Client, url: str, timeout: float = TIMEOUT) -> tuple[httpx.Request, str]:
     """Build a request that connects to the validated IP for ``url``.
 
     The connection goes to the exact address that was checked (DNS is not
@@ -115,6 +125,7 @@ def _pinned_request(client: httpx.Client, url: str) -> tuple[httpx.Request, str]
         target.copy_with(host=ip),
         headers={"Host": host_header},
         extensions={"sni_hostname": host},
+        timeout=timeout,
     )
     return request, ip
 
@@ -139,10 +150,18 @@ def fetch(url: str, max_bytes: int, accept: str) -> tuple[bytes, str, str]:
     from the environment are ignored (a proxy would resolve the name again).
     """
     current = url
+    deadline = time.monotonic() + TOTAL_DEADLINE
+
+    def remaining() -> float:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise LinkError("The website took too long to respond")
+        return left
+
     with httpx.Client(timeout=TIMEOUT, follow_redirects=False, trust_env=False,
                       headers={"User-Agent": USER_AGENT, "Accept": accept, "Accept-Language": "en-US,en;q=0.8"}) as client:
         for _ in range(MAX_REDIRECTS + 1):
-            request, ip = _pinned_request(client, current)
+            request, ip = _pinned_request(client, current, min(TIMEOUT, remaining()))
             try:
                 resp = client.send(request, stream=True)
                 try:
@@ -166,6 +185,7 @@ def fetch(url: str, max_bytes: int, accept: str) -> tuple[bytes, str, str]:
                     chunks: list[bytes] = []
                     size = 0
                     for chunk in resp.iter_bytes():
+                        remaining()
                         size += len(chunk)
                         if size > max_bytes:
                             raise LinkError("The page is too large to read")

@@ -124,8 +124,73 @@ def test_images_build_from_the_release_tag():
     assert set(wf["on"]) == {"workflow_call", "workflow_dispatch"}
     steps = wf["jobs"]["images"]["steps"]
     assert steps[0]["with"]["ref"] == "v${{ inputs.version }}"
-    assert wf["jobs"]["images"]["permissions"] == {"contents": "read", "packages": "write"}
+    # Building can't push; only the push job may write packages.
+    assert wf["jobs"]["images"]["permissions"] == {"contents": "read"}
+    assert wf["jobs"]["push"]["permissions"] == {"contents": "read", "packages": "write"}
     assert {m["arch"] for m in wf["jobs"]["images"]["strategy"]["matrix"]["include"]} == {"aarch64", "amd64"}
+
+
+def test_images_are_smoke_tested_before_push_and_latest_only_for_main():
+    jobs = load("images.yml")["jobs"]
+    steps = jobs["images"]["steps"]
+    names = [st.get("name") or st.get("uses", "") for st in steps]
+    build = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("docker/build-push-action"))
+    assert steps[build]["with"]["push"] is False and steps[build]["with"]["load"] is True
+    smoke = names.index("Smoke-test the image before it is published")
+    save = names.index("Save the tested image")
+    upload = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("actions/upload-artifact@"))
+    assert build < smoke < save < upload, names
+    assert "docker save" in steps[save]["run"]
+    # Nothing in the build job pushes or logs in to the registry.
+    assert not any("docker push" in (st.get("run") or "") or st.get("uses", "").startswith("docker/login-action")
+                   for st in steps)
+    # :latest is added only when the version asked for is VERSION on main.
+    tags = steps[names.index("Image tags (latest only for the newest release)")]["run"]
+    assert "ref=main" in tags and ':latest"' in tags and '[ "$main" = "$WANT" ]' in tags
+    assert "latest" not in steps[build]["with"]["tags"]
+
+
+def test_no_architecture_is_pushed_unless_every_build_and_the_smoke_test_passed():
+    jobs = load("images.yml")["jobs"]
+    push = jobs["push"]
+    assert push["needs"] in ("images", ["images"]) and "if" not in push  # skipped when any architecture failed
+    steps = push["steps"]
+    names = [st.get("name") or st.get("uses", "") for st in steps]
+    download = next(i for i, st in enumerate(steps) if st.get("uses", "").startswith("actions/download-artifact@"))
+    run = steps[names.index("Push")]["run"]
+    assert download < names.index("Push")
+    assert "docker load" in run and "docker push --all-tags" in run
+    assert "aarch64 amd64" in run  # both architectures, pushed only after both were loaded
+    assert not any(st.get("uses", "").startswith(("docker/build-push-action", "actions/checkout")) for st in steps)
+
+
+def test_privacy_denylist_gets_only_its_secret():
+    job = load("ci.yml")["jobs"]["privacy-denylist"]
+    assert job["secrets"] == {"PRIVACY_DENYLIST": "${{ secrets.PRIVACY_DENYLIST }}"}
+    assert "secrets: inherit" not in (WF / "ci.yml").read_text()
+
+
+def _scripts_in(tmp_path, version, changelog, app_changelog):
+    for name in ("check_versions.py", "release_notes.py"):
+        (tmp_path / name).write_text((ROOT / ".github/scripts" / name).read_text())
+    (tmp_path / "VERSION").write_text(version + "\n")
+    (tmp_path / "CHANGELOG.md").write_text(changelog)
+    (tmp_path / "home_inventory").mkdir()
+    (tmp_path / "home_inventory/CHANGELOG.md").write_text(app_changelog)
+
+
+def test_version_headings_need_the_whole_version(tmp_path):
+    run = lambda *a: subprocess.run(["python3", *a], cwd=tmp_path, capture_output=True, text=True)  # noqa: E731
+    _scripts_in(tmp_path, "1.2.3", "# Changelog\n\n## [1.2.30] - 2026-01-02\n\n- Later\n", "## 1.2.3\n\n- x\n")
+    assert run("check_versions.py").returncode == 1  # 1.2.30's section is not 1.2.3's
+    assert run("release_notes.py", "1.2.3").returncode != 0
+    (tmp_path / "CHANGELOG.md").write_text("## [1.2.30] - 2026-01-02\n\n- Later\n\n## [1.2.3] - 2026-01-01\n\n- First\n- Second\n")
+    assert run("check_versions.py").returncode == 0
+    notes = run("release_notes.py", "1.2.3")
+    assert notes.returncode == 0 and notes.stdout.strip() == "- First\n- Second"
+    (tmp_path / "CHANGELOG.md").write_text("## 1.2.3\n- Only\n")
+    assert run("check_versions.py").returncode == 0
+    assert run("release_notes.py", "1.2.3").stdout.strip() == "- Only"
 
 
 def test_container_images_in_steps_are_pinned_by_digest():
@@ -156,7 +221,8 @@ def test_no_other_workflow_runs_on_push_or_pull_request():
 
 def test_dependabot_weekly_on_sunday_and_grouped():
     cfg = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
-    assert {u["package-ecosystem"] for u in cfg["updates"]} == {"github-actions", "pip", "npm"}
+    assert {u["package-ecosystem"] for u in cfg["updates"]} == {"github-actions", "pip", "npm", "docker"}
+    assert next(u for u in cfg["updates"] if u["package-ecosystem"] == "docker")["directory"] == "/home_inventory"
     for u in cfg["updates"]:
         assert u["schedule"] == {"interval": "weekly", "day": "sunday", "time": "00:30"}, u["package-ecosystem"]
         assert all(g["update-types"] == ["minor", "patch"] for g in u["groups"].values())
@@ -165,6 +231,6 @@ def test_dependabot_weekly_on_sunday_and_grouped():
 def test_versions_and_standard_files():
     assert subprocess.run(["python3", ".github/scripts/check_versions.py"], cwd=ROOT, capture_output=True).returncode == 0
     std = yaml.safe_load((ROOT / ".github/standard.yaml").read_text())
-    assert std["standard"] == "1.3.0" and std["weekly_slot"] == "Sun 02:17"
+    assert std["standard"] == "1.4.0" and std["weekly_slot"] == "Sun 02:17"
     assert all(b["concept"] and b["what"] for b in std["beyond"])
     assert all(e["rule"] and e["reason"] for e in std["exceptions"])

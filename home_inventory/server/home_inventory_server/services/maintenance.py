@@ -24,9 +24,9 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import exists, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
-from .. import audit
+from .. import audit, privacy
 from ..auth import Actor
 from ..models import (
     Attachment,
@@ -606,9 +606,12 @@ def set_not_applicable(db: Session, actor: Actor, task: MaintenanceTask, value: 
 
 
 def event_out(e: ServiceEvent, attachments: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    # What the work cost is value (a part taken from stock is costed at its
+    # price paid): read-only people get null (privacy.can_view_value).
+    value = privacy.can_view_value(object_session(e))
     parts = [
         {"id": p.id, "description": p.description, "part_number": p.part_number, "quantity": float(p.quantity),
-         "unit_cost": _num(p.unit_cost), "item_id": p.item_id}
+         "unit_cost": _num(p.unit_cost) if value else None, "item_id": p.item_id}
         for p in e.parts
     ]
     parts_cost = sum((Decimal(str(p["unit_cost"])) * Decimal(str(p["quantity"])) for p in parts if p["unit_cost"] is not None), Decimal(0))
@@ -625,8 +628,8 @@ def event_out(e: ServiceEvent, attachments: list[dict[str, Any]] | None = None) 
         "work_performed": e.work_performed,
         "notes": e.notes,
         "performed_by": e.performed_by,
-        "labor_cost": _num(e.labor_cost),
-        "parts_cost": float(parts_cost) if parts else None,
+        "labor_cost": _num(e.labor_cost) if value else None,
+        "parts_cost": float(parts_cost) if parts and value else None,
         "currency": e.currency,
         "parts": parts,
         "snapshot": e.snapshot,

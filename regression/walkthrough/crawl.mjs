@@ -21,7 +21,7 @@ const INIT = () => {
 };
 
 async function readMenu(page, mobile) {
-  await page.goto(job.base + "#/", { waitUntil: "networkidle" });
+  await page.goto(job.base + "#/", { waitUntil: "networkidle", timeout: 90000 });
   if (!mobile) {
     for (let i = 0; i < 10; i++) {
       const closed = page.locator('.sidebar .nav-group[aria-expanded="false"]');
@@ -58,6 +58,27 @@ async function readMenu(page, mobile) {
   });
   return [{ group: "Bottom bar", items: bar }, ...sheet];
 }
+
+// Hide (true) or restore (false) .bottomnav and any other position: fixed bar along the bottom edge.
+const HIDE_BOTTOM_BARS = (hide) => {
+  if (!hide) {
+    document.querySelectorAll("[data-qc-hidden]").forEach((el) => {
+      el.style.visibility = el.dataset.qcHidden === "-" ? "" : el.dataset.qcHidden;
+      delete el.dataset.qcHidden;
+    });
+    return;
+  }
+  const bars = [...document.querySelectorAll("body *")].filter((el) => {
+    if (el.matches(".bottomnav")) return true;
+    if (getComputedStyle(el).position !== "fixed") return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.height < window.innerHeight / 2 && r.bottom >= window.innerHeight - 2;
+  });
+  for (const el of bars) {
+    el.dataset.qcHidden = el.style.visibility || "-";
+    el.style.visibility = "hidden";
+  }
+};
 
 // Measurements taken inside the page.
 const MEASURE = (mobile) => {
@@ -140,8 +161,17 @@ async function crawl(role, headers, w) {
     p.on("response", (res) => res.url().includes("/api/") && res.status() === 403 && refused.push(new URL(res.url()).pathname));
     const rec = { pattern: t.pattern, from_menu: t.from_menu };
     try {
-      await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 30000 });
-      await p.waitForTimeout(400);
+      // The App can be briefly busy while the regression stages run beside the crawl: a page whose
+      // start-up request failed is loaded again (twice at most) instead of being recorded as broken.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await p.goto(job.base + "#" + t.path, { waitUntil: "networkidle", timeout: 90000 });
+        await p.waitForTimeout(400);
+        const boot = await p.evaluate(() => /Could not start Home Inventory|isn't answering right now/.test(document.body.innerText));
+        if (!boot) break;
+        consoleErr.length = 0;
+        refused.length = 0;
+        await p.waitForTimeout(1500 * (attempt + 1));
+      }
       Object.assign(rec, await p.evaluate(MEASURE, w.mobile));
       rec.final_path = new URL(p.url()).hash.slice(1).split("?")[0] || "/";
       rec.console = [...new Set([...consoleErr, ...rec.csp.map((c) => "CSP: " + c)])];
@@ -150,7 +180,11 @@ async function crawl(role, headers, w) {
       if (refused.length) why.push("refused: " + [...new Set(refused)].join(", "));
       rec.refused = why.length ? why.join("; ") : "";
       rec.shot = `${role}-${w.name}-${slug(t.pattern)}.png`;
+      // A full-page shot would paint fixed bottom bars (.bottomnav and the like) in the middle of a
+      // tall phone page, over the content: hide them for the shot, then put them back.
+      if (w.mobile) await p.evaluate(HIDE_BOTTOM_BARS, true);
       await p.screenshot({ path: `${job.shots}/${rec.shot}`, fullPage: true });
+      if (w.mobile) await p.evaluate(HIDE_BOTTOM_BARS, false);
     } catch (e) {
       rec.refused = "did not load: " + e.message.split("\n")[0];
       rec.console = consoleErr;

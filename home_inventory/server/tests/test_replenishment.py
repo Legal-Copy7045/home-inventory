@@ -147,6 +147,33 @@ def test_purchase_updates_stock(env):
     assert u.ok("get", f"/api/v1/products/{oil['product_id']}/restock")["status"]["stock"] == 4
 
 
+def test_read_only_restock_estimate_does_not_reveal_the_price_paid(tmp_path):
+    """FIX-002: estimated_cost falls back to the last price paid only for those who may see it."""
+    from tests.conftest import Env
+
+    env = Env(tmp_path, read_only_users=["casey"])
+    u = env.admin
+    oil = _oil(u)
+    u.ok("put", f"/api/v1/products/{oil['product_id']}/restock", json={"target_stock": 10})
+    lst = u.ok("post", "/api/v1/shopping-list", json={"product_id": oil["product_id"], "quantity": 1})
+    eid = lst["groups"][0]["entries"][0]["id"]
+    u.ok("post", f"/api/v1/shopping-list/{eid}/purchased", json={"unit_price": "37.50", "add_to_stock": False})
+    full = u.ok("get", f"/api/v1/products/{oil['product_id']}/restock")
+    assert full["profile"]["last_price"] == 37.5 and full["status"]["estimated_cost"] == 337.5
+    assert u.ok("get", "/api/v1/replenishment")["estimated_total"] == 337.5
+    ro = env.user("u-casey", "Casey Lakeview")
+    restock = ro.ok("get", f"/api/v1/products/{oil['product_id']}/restock")
+    assert restock["profile"]["last_price"] is None
+    assert restock["status"]["suggested_quantity"] == 9 and restock["status"]["estimated_cost"] is None
+    d = ro.ok("get", "/api/v1/replenishment")
+    assert d["below_minimum"][0]["estimated_cost"] is None and d["estimated_total"] == 0
+    assert "37.5" not in str(d) and "337.5" not in str(d)
+    # A shop's own estimated price is not the price paid: it still counts.
+    u.ok("post", f"/api/v1/products/{oil['product_id']}/sources",
+         json={"retailer": "other", "estimated_price": "4.00", "preferred": True})
+    assert ro.ok("get", f"/api/v1/products/{oil['product_id']}/restock")["status"]["estimated_cost"] == 36.0
+
+
 def test_defer_and_cancel(env):
     u = env.admin
     oil = _oil(u)

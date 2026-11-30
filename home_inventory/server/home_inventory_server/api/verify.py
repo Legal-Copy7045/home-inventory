@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from ..auth import Actor, current_actor, get_db, require_member
-from ..models import Item, VerificationSession
+from ..models import Item, Role, VerificationSession
 from ..services import verification as svc
 from ..services.inventory import NotFound
 from .routes import _get_or_404
@@ -27,6 +27,7 @@ def _run(fn, *args, **kwargs):
 
 
 class StartIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     location_id: int | None = None
     container_id: int | None = None
     category_id: int | None = None
@@ -39,17 +40,20 @@ class StartIn(BaseModel):
 
 
 class CheckIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     result: Literal["present", "adjusted", "missing"]
     quantity: int | None = Field(default=None, ge=0, le=1_000_000)
     note: str | None = Field(default=None, max_length=300)
 
 
 class FoundIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     item_id: int
     move: bool = False
 
 
 class ScanIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     code: str = Field(min_length=1, max_length=64)
     format: str | None = Field(default=None, max_length=20)
 
@@ -133,4 +137,4 @@ def needs_attention(actor: Actor = Depends(current_actor), db: Session = Depends
     """Everything that needs taking care of, most urgent first."""
     from ..services import attention
 
-    return attention.collect(db, bool(db.info.get("can_view_customers", False)))
+    return attention.collect(db, bool(db.info.get("can_view_customers", False)), can_edit=actor.can(Role.member))

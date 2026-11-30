@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..events import queue_event
 from ..models import Container, HistoryEvent, IdentificationStatus, Item, ItemStatus, Loan, Location, Product, Setting
+from ..privacy import can_view_value
 from .customers import household_only
 from .inventory import item_out, items_out, loan_out
 from .placement import Resolver
@@ -20,6 +21,12 @@ from .placement import Resolver
 def currency(db: Session) -> str:
     s = db.get(Setting, "currency")
     return (s.value if s and s.value else None) or "USD"
+
+
+def menu_layout(db: Session) -> str:
+    """The household's menu: "grouped" (default) or "classic" (the menu before 0.45.0)."""
+    s = db.get(Setting, "menu_layout")
+    return s.value if s and s.value in ("grouped", "classic") else "grouped"
 
 
 def stats(db: Session, warranty_days: int = 30, expiry_days: int = 14) -> dict[str, Any]:
@@ -99,13 +106,25 @@ def dashboard(db: Session, warranty_days: int = 30, expiry_days: int = 14) -> di
         "stats": st,
         "expiring": items_out(expiring, r, db),
         "low_stock": [low_stock_out(db, p) for p in low],
-        "recent_activity": [history_out(h) for h in recent],
+        "recent_activity": [history_out(h, hide_value=not can_view_value(db)) for h in recent],
         "loans": [{**loan_out(lo, today), "item": item_out(lo.item, r, db)} for lo in loans if lo.item.deleted_at is None],
         "warranties": items_out(warr, r, db),
     }
 
 
-def history_out(h: HistoryEvent) -> dict[str, Any]:
+_VALUE_KEYS = ("purchase_price", "unit_price", "last_price")
+
+
+def _no_value(d: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not d or not any(k in d for k in _VALUE_KEYS):
+        return d
+    return {k: v for k, v in d.items() if k not in _VALUE_KEYS}
+
+
+def history_out(h: HistoryEvent, hide_value: bool = False) -> dict[str, Any]:
+    """``hide_value``: leave prices out of the before/after values (read-only people)."""
+    if hide_value:
+        return {**history_out(h), "before": _no_value(h.before), "after": _no_value(h.after)}
     return {
         "id": h.id,
         "ts": h.ts.isoformat() if h.ts.tzinfo else h.ts.replace(tzinfo=UTC).isoformat(),
