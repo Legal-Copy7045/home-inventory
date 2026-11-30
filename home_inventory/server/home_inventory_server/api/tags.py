@@ -148,4 +148,4 @@ def tag_qr(tag_id: int, request: Request, base: str | None = Query(None, max_len
     """QR code of the same link, as a printed fallback for the NFC tag."""
     tag = _tag(db, tag_id)
     return Response(labels_svc.qr_svg(tag_svc.link_for(tag, _base(request, db, base))), media_type="image/svg+xml",
-                    headers={"Cache-Control": "private, no-cache"})
+                    headers={"Cache-Control": "no-store"})

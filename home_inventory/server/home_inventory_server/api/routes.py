@@ -14,7 +14,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -114,6 +114,7 @@ def _get_or_404(db: Session, model, obj_id: int, include_deleted: bool = False):
 
 
 class AdminClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     code: str = Field(min_length=4, max_length=40)
 
 
@@ -149,16 +150,29 @@ def me(request: Request, actor: Actor = Depends(current_actor), db: Session = De
             "version": st.version,
             "ai": st.ai.describe(),
             "currency": stats_svc.currency(db),
+            "menu_layout": stats_svc.menu_layout(db),
             "qr_base_url": _qr_base(db, st),
             "label_templates": [{"key": t.key, "name": t.name} for t in labels_svc.TEMPLATES.values()],
         },
     }
 
 
+def _hide_value(st: dict, actor: Actor) -> dict:
+    """Read-only people don't see what the household's things are worth (the
+    integration's sensors, which act as no person, still get the total)."""
+    if actor.role is Role.read_only and not actor.contextless:
+        st.pop("total_value", None)
+        st.pop("valued_records", None)
+        if isinstance(st.get("stats"), dict):
+            _hide_value(st["stats"], actor)
+    return st
+
+
 @router.get("/dashboard")
 def dashboard(request: Request, actor: Actor = Depends(current_actor), db: Session = Depends(get_db)):
     s = _state(request).settings
-    return stats_svc.dashboard(db, s.warranty_notice_days, s.expiry_notice_days)
+    out = stats_svc.dashboard(db, s.warranty_notice_days, s.expiry_notice_days)
+    return _hide_value(out, actor)
 
 
 @router.get("/checkups")
@@ -198,7 +212,7 @@ def stats(request: Request, actor: Actor = Depends(current_actor), db: Session =
         st["needs_attention"] = None
     if st["last_activity"]:
         st["last_activity"] = st["last_activity"].isoformat()
-    return st
+    return _hide_value(st, actor)
 
 
 # ---------------------------------------------------------------------------
@@ -383,14 +397,19 @@ def lookup_container(ref: str, actor: Actor = Depends(current_actor), db: Sessio
     return inv.container_out(c, _resolver(db), db, detail=True)
 
 
+class QrResolveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(default="", max_length=2000)
+
+
 @router.post("/qr/resolve")
-def resolve_qr(body: dict[str, str], actor: Actor = Depends(authenticated_actor), db: Session = Depends(get_db)):
+def resolve_qr(body: QrResolveIn, actor: Actor = Depends(authenticated_actor), db: Session = Depends(get_db)):
     """Turn any label payload (link, HINV:… code or bare code) into a record."""
     from ..services import tags as tag_svc
 
-    if tag_svc.REF_RE.search((body.get("text") or "").strip()):
+    if tag_svc.REF_RE.search(body.text.strip()):
         try:
-            tag = tag_svc.resolve(db, body["text"])
+            tag = tag_svc.resolve(db, body.text)
         except tag_svc.TagNotFound as err:
             raise HTTPException(404, str(err)) from err
         from ..events import queue_event
@@ -399,7 +418,7 @@ def resolve_qr(body: dict[str, str], actor: Actor = Depends(authenticated_actor)
                                         "default_action": tag.default_action, "user": actor.name})
         db.commit()
         return {"type": tag.target_type, "id": tag.target_id, "tag_id": tag.id, "default_action": tag.default_action}
-    ref = labels_svc.parse_qr_ref(body.get("text", ""))
+    ref = labels_svc.parse_qr_ref(body.text)
     if not ref:
         raise HTTPException(404, "Not a Home Inventory label")
     kind, code = ref
@@ -479,7 +498,7 @@ def _qr_base(db: Session, st, from_browser: str | None = None) -> str:
 def container_qr(container_id: int, request: Request, base: str | None = None, actor: Actor = Depends(current_actor), db: Session = Depends(get_db)):
     c = _get_or_404(db, Container, container_id)
     payload = labels_svc.qr_payload(c.qr_code, _qr_base(db, _state(request), base), "C")
-    return Response(labels_svc.qr_svg(payload), media_type="image/svg+xml", headers={"Cache-Control": "private, no-cache"})
+    return Response(labels_svc.qr_svg(payload), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
 
 
 @router.get("/locations/{location_id}/qr.svg")
@@ -489,7 +508,7 @@ def location_qr(location_id: int, request: Request, base: str | None = None, act
         loc.qr_code = inv.new_qr_code(db)
         db.commit()
     payload = labels_svc.qr_payload(loc.qr_code, _qr_base(db, _state(request), base), "L")
-    return Response(labels_svc.qr_svg(payload), media_type="image/svg+xml", headers={"Cache-Control": "private, no-cache"})
+    return Response(labels_svc.qr_svg(payload), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
 
 
 # ---------------------------------------------------------------------------
@@ -778,9 +797,19 @@ async def quick_capture(
     photo = Attachment(kind=AttachmentKind.photo, original_name=file.filename, created_by_id=actor.user_id, **stored.__dict__)
     db.add(photo)
     db.flush()
-    item = _err(capture_svc.capture, db, actor, photo, container_id, location_id, st.ai.enabled, batch, group)
+    # The background AI suggestion counts against the person's AI rate limit.
+    # Over it, the photo is still kept, just without a suggestion.
+    suggest = st.ai.enabled
+    if suggest:
+        try:
+            _limit(request, actor, "ai")
+        except HTTPException as err:
+            if err.status_code != 429:
+                raise
+            suggest = False
+    item = _err(capture_svc.capture, db, actor, photo, container_id, location_id, suggest, batch, group)
     db.commit()
-    if st.ai.enabled:
+    if suggest:
         st.capture_queue.put_nowait(item.id)
     return inv.item_out(item, _resolver(db), db)
 
@@ -886,6 +915,7 @@ def product_duplicates(request: Request, actor: Actor = Depends(require_member),
 
 
 class MergeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     other_id: int
     # What to do with records of both kept in the same place: keep them
     # separate, add the quantities together, or treat them as the same thing
@@ -909,6 +939,7 @@ def merge_products(product_id: int, data: MergeIn, actor: Actor = Depends(requir
 
 
 class DismissIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     product_ids: list[int] = Field(min_length=2, max_length=2)
 
 
@@ -1031,6 +1062,7 @@ def patch_category(category_id: int, data: CategoryIn, actor: Actor = Depends(re
 
 
 class CategoryMergeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     into_id: int
 
 

@@ -8,7 +8,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -74,6 +74,7 @@ def taken_route(mine: bool = True, actor: Actor = Depends(current_actor), db: Se
 
 
 class PutAwayBatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     item_ids: list[int] = Field(min_length=1, max_length=200)
     container_id: int | None = None
     location_id: int | None = None
@@ -117,6 +118,7 @@ def put_away_batch(data: PutAwayBatchIn, actor: Actor = Depends(require_member),
 
 
 class PutAwayIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     container_id: int | None = None
     location_id: int | None = None
     mode: Literal["auto", "move", "temporary"] = "auto"
@@ -235,6 +237,7 @@ async def which_place(request: Request, file: UploadFile = File(...), actor: Act
 
 
 class VoiceEntryIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     source: str | None = None
     device: str | None = None
     intent: str | None = None
@@ -313,6 +316,7 @@ def voice_suggestions(request: Request, actor: Actor = Depends(require_admin), d
 
 
 class AliasIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     alias: str
 
 

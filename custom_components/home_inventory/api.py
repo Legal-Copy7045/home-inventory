@@ -44,6 +44,18 @@ class InventoryApiError(InventoryError):
         self.status = status
 
 
+def ha_username(user: User) -> str | None:
+    """The person's Home Assistant *username* (their login name), from their
+    Home Assistant login credentials; ``None`` when they have none (for
+    example, an account that signs in only through another provider)."""
+    for cred in getattr(user, "credentials", None) or []:
+        if getattr(cred, "auth_provider_type", None) == "homeassistant":
+            name = (getattr(cred, "data", None) or {}).get("username")
+            if isinstance(name, str) and name.strip():
+                return name.strip()[:120]
+    return None
+
+
 def user_headers(user: User | str | None) -> dict[str, str]:
     """Who is asking, for the App to apply their role.
 
@@ -52,17 +64,26 @@ def user_headers(user: User | str | None) -> dict[str, str]:
     administrator rights up in Home Assistant itself, so no personal details
     leave the integration.  The sidebar proxy (Home Assistant Container/Core,
     where the App can't ask Home Assistant) passes the signed-in ``User``.
+
+    ``X-Remote-User-Name`` is the *username*, which the App's
+    ``admin_users``/``read_only_users`` lists can match, so it's only sent
+    when it comes from the person's login; the display name (which anyone
+    can choose and needn't be unique) only ever goes in
+    ``X-Remote-User-Display-Name``.
     """
     if user is None:
         return {}
     if isinstance(user, str):
         return {"X-Remote-User-Id": user[:128]}
-    return {
+    headers = {
         "X-Remote-User-Id": user.id,
-        "X-Remote-User-Name": (user.name or user.id)[:120],
         "X-Remote-User-Display-Name": (user.name or user.id)[:120],
         "X-Remote-User-Is-Admin": "true" if user.is_admin else "false",
     }
+    username = ha_username(user)
+    if username:
+        headers["X-Remote-User-Name"] = username
+    return headers
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +91,8 @@ def user_headers(user: User | str | None) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 #
 # Requests carry the App's API token and, for a person, their Home Assistant
-# user id, name and admin flag (so the App applies their role).  That must
+# user id (and from the sidebar proxy their username, display name and admin
+# flag), so the App applies their role.  That must
 # only ever reach the Home Inventory App on this machine or your own network:
 # the Supervisor's internal hostname, a container name, localhost, a .local /
 # .lan / .home.arpa / .internal name, a private or link-local address, or a
@@ -206,12 +228,13 @@ class InventoryClient:
                 # a declared purpose the App allows (the repair-ready message).
                 headers={**self._headers(user), **host_hdr, **({"X-Home-Inventory-Purpose": purpose} if purpose else {})},
                 timeout=aiohttp.ClientTimeout(total=timeout),
+                allow_redirects=False,
                 **extra,
             ) as resp:
                 if resp.status == 401:
                     raise InventoryAuthError("The Home Inventory App rejected the API token")
                 text = await resp.text()
-                if resp.status >= 400:
+                if resp.status >= 300:  # redirects are never followed (allow_redirects=False)
                     try:
                         detail = json.loads(text).get("detail", text)
                     except ValueError:
@@ -229,8 +252,9 @@ class InventoryClient:
         url = f"{base}/api/v1/{path.lstrip('/')}"
         try:
             async with self._session.get(url, headers={**self._headers(user), **host_hdr},
-                                         timeout=aiohttp.ClientTimeout(total=timeout), **extra) as resp:
-                if resp.status >= 400:
+                                         timeout=aiohttp.ClientTimeout(total=timeout), allow_redirects=False,
+                                         **extra) as resp:
+                if resp.status >= 300:
                     raise InventoryApiError(resp.status, "Not available")
                 return await resp.read(), resp.headers.get("Content-Type", "application/octet-stream")
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
@@ -240,8 +264,11 @@ class InventoryClient:
         base, host_hdr, extra = await self._target()
         try:
             async with self._session.get(f"{base}/api/health", headers=host_hdr,
-                                         timeout=aiohttp.ClientTimeout(total=10), **extra) as resp:
+                                         timeout=aiohttp.ClientTimeout(total=10), allow_redirects=False,
+                                         **extra) as resp:
                 resp.raise_for_status()
+                if resp.status >= 300:
+                    raise InventoryConnectionError(f"Unexpected redirect ({resp.status}) from the Home Inventory App")
                 return await resp.json()
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise InventoryConnectionError(str(err)) from err
@@ -258,11 +285,14 @@ class InventoryClient:
                 url,
                 headers={**self._headers(), **host_hdr, "Accept": "text/event-stream"},
                 timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=90),
+                allow_redirects=False,
                 **extra,
             ) as resp:
                 if resp.status == 401:
                     raise InventoryAuthError("The Home Inventory App rejected the API token")
                 resp.raise_for_status()
+                if resp.status >= 300:
+                    raise InventoryConnectionError(f"Unexpected redirect ({resp.status}) from the Home Inventory App")
                 data_lines: list[str] = []
                 async for raw in resp.content:
                     line = raw.decode("utf-8", "replace").rstrip("\r\n")

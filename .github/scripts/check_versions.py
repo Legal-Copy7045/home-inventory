@@ -32,7 +32,8 @@ for p in places or []:
     if str(got) != v:
         errors.append(f"{p['file']}: {got} (VERSION is {v})")
 log = Path("CHANGELOG.md").read_text() if Path("CHANGELOG.md").is_file() else ""
-if not re.search(rf"^## \[?{re.escape(v)}\]?", log, re.M):
+# The version must end there: "## [1.2.3]" is not a section for 1.2.30 (or the other way round).
+if not re.search(rf"^## \[?{re.escape(v)}(?:\]|\s|$)", log, re.M):
     errors.append(f"CHANGELOG.md has no '## [{v}] - YYYY-MM-DD' section")
 app_log = Path("home_inventory/CHANGELOG.md").read_text()
 if not re.search(rf"^## {re.escape(v)}\s*$", app_log, re.M):

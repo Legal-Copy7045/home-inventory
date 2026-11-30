@@ -7,7 +7,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -91,6 +91,7 @@ def barcode_lookup(data: BarcodeLookupIn, request: Request, actor: Actor = Depen
 
 
 class UseOneIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     code: str = Field(min_length=1, max_length=100)
     format: str | None = Field(default=None, max_length=30)
     item_id: int | None = None

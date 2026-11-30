@@ -122,7 +122,14 @@ SECURITY_HEADERS = {
         "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
         "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
     ),
-    "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+    # Only the camera (scanning labels and taking photos); every other powerful
+    # feature is switched off for the App and anything it could embed.
+    "Permissions-Policy": (
+        "camera=(self), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), "
+        "payment=(), display-capture=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=(), "
+        "xr-spatial-tracking=(), screen-wake-lock=(), idle-detection=(), publickey-credentials-get=(), "
+        "browsing-topics=()"
+    ),
     # Other sites can't load the App's pages, photos or data into theirs.
     "Cross-Origin-Resource-Policy": "same-origin",
 }

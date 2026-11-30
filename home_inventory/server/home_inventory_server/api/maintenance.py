@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -314,6 +314,7 @@ def meter_sync(item_id: int, request: Request, actor: Actor = Depends(require_me
 
 
 class SeasonalIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     item_id: int
     key: int = Field(ge=0)
 

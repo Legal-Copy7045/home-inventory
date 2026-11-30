@@ -319,6 +319,15 @@ def _no_question(response: intent.IntentResponse, names: list[str]) -> intent.In
     return response
 
 
+def household_only(items: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Leave out customer equipment (records with an ``owner``).
+
+    Voice answers are spoken in the room and can be sent to a phone as a
+    notification, so like the maintenance answers (household equipment only,
+    on the App's side) they never name a customer's equipment."""
+    return [i for i in items or [] if not i.get("owner")]
+
+
 async def _search(intent_obj: intent.Intent, query: str) -> list[dict[str, Any]] | None:
     hass = intent_obj.hass
     entries = hass.data.get(DOMAIN) or {}
@@ -327,7 +336,7 @@ async def _search(intent_obj: intent.Intent, query: str) -> list[dict[str, Any]]
     client = next(iter(entries.values())).client
     user = intent_obj.context.user_id or None
     r = await client.request("GET", "search", params={"q": query, "limit": 10, "ai": "false"}, user=user)
-    return r.get("results") or []
+    return household_only(r.get("results"))
 
 
 def _photo_of(items: list[dict[str, Any]] | None) -> int | None:
@@ -580,7 +589,7 @@ def _count_name(it: dict[str, Any]) -> str:
 def contents_answer(place: dict[str, Any], data: dict[str, Any]) -> str:
     """ "Box number 5, Fittings, has: 3 washers, a drill and 1 more." """
     label = _place_label(place)
-    things = [_count_name(i) for i in data.get("items") or []]
+    things = [_count_name(i) for i in household_only(data.get("items"))]
     boxes = [(_box(c) if c.get("number") or c.get("type") else c.get("name") or "a box") for c in data.get("containers") or []]
     places = [c.get("name") for c in data.get("children") or [] if c.get("name")]
     parts = []
