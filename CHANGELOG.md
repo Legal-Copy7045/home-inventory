@@ -5,6 +5,40 @@ All notable changes to Home Inventory (the App and the companion integration), n
 Each section is the text of its GitHub release. Versions up to 0.43.1 are described in
 [home_inventory/CHANGELOG.md](home_inventory/CHANGELOG.md) and `docs/release-notes/`.
 
+## [0.45.0] - 2026-11-30
+
+A menu grouped by when you need things, fewer separate pages, and the fixes from the full check of 0.44.1.
+
+### Changed
+- **Menu by moment of use**: Home, Needs attention, Add item and Scan at the top, then **Do now** (Quick photos,
+  Put-away route, Check inventory), **Find** (Items, Containers, Locations, Kits, Visual maps), **Look after**
+  (Equipment & repairs, Restock & shopping, Loans & borrowed) and **Set up** (Labels & tags, Reports, Categories,
+  Activity history, Clean-up, Settings). An administrator can bring back the previous menu in Settings → Menu.
+- **Fewer pages**: Quick photos now holds To sort & finish; Print labels and NFC tags are one **Labels & tags** page;
+  Possible duplicates and Recently deleted are one **Clean-up** page. Old links still open the same pages.
+- **Read-only users** no longer see Labels & tags, To sort & finish, Check inventory or Settings in the menu, and the
+  App no longer sends them recorded values.
+- Restock & shopping tabs are named "Running low" and "Parts needed".
+
+### Fixed
+- On a phone, the Add and More sheets close when you pick an entry.
+- Loans & borrowed has a "Lend an item" button, a compact row with Returned at the side, and a hint when it's empty.
+- When the App doesn't answer at start-up, the page says so and offers "Try again" and "Go to Home".
+- A container's create form opens when "New container" is chosen from another page.
+
+### Security
+- Role lists (`admin_users`, `read_only_users`) match a username only when Home Assistant confirms it; a display name
+  is never sent as a username, and a user id Home Assistant doesn't list is not an administrator.
+- An administrator can't remove their own admin role by setting it to automatic.
+- Request bodies refuse unknown fields; a contextless "customer-message" request opens only one repair job; quick
+  photos count against the per-user AI limit.
+- Web links have a 30-second limit for the whole fetch, and only `64:ff9b::/96` addresses are unwrapped.
+- The integration never follows redirects, and voice answers leave out customers' equipment.
+- Permissions-Policy allows only the camera; QR codes and the event stream are never cached.
+- Images are smoke-tested before they are published, and `:latest` only moves for the newest release. The privacy job
+  receives only its own secret, the integration test harness is pinned, and Dependabot watches the App's base image.
+- Version headings in the changelogs must match the whole version.
+
 ## [0.44.1] - 2026-11-29
 
 No change to how the App or the integration works: image security fixes, a fix to how dependency updates merge, and the project standard 1.3.0.

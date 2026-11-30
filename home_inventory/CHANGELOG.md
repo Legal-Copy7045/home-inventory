@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.45.0
+
+- **A simpler menu**, grouped by when you need things: **Do now**, **Find**, **Look after** and **Set up**. Prefer the old one? An administrator can switch back in Settings → Menu.
+- **Fewer pages**: Quick photos includes To sort & finish, **Labels & tags** has Print labels and NFC tags, and **Clean-up** has Possible duplicates and Recently deleted.
+- **Read-only users** see a shorter menu and no recorded values.
+- Fixes: the phone Add sheet closes when you pick something, Loans has a "Lend an item" button, and a start-up problem offers "Try again".
+- Security fixes from an independent review, including stricter checks on who is an administrator and on web links.
+
 ## 0.44.1
 
 No change to how the App or the integration works: the App image picks up Alpine's latest security fixes (libxml2), and dependency updates now merge only after all checks have passed. Nothing to update unless you want to stay on the latest version.
