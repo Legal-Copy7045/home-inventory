@@ -1356,7 +1356,6 @@ ids:
   U0439:
     key: crawl
     added: '2026-11-26'
-    retired: '2026-11-26'
   U0440:
     key: console:phone:(Add button)
     added: '2026-11-26'
