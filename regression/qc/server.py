@@ -59,8 +59,10 @@ class AppServer:
         """Demo household (tools/demo/seed.py) plus records the demo leaves out."""
         ids_file = self.workdir / "demo-ids.json"
         env = {**os.environ, "DEMO_BASE": self.base}
-        subprocess.run([sys.executable, str(ROOT / "tools/demo/seed.py"), str(ids_file)], env=env, check=True,
-                       capture_output=True, timeout=300)
+        demo = subprocess.run([sys.executable, str(ROOT / "tools/demo/seed.py"), str(ids_file)], env=env,
+                              capture_output=True, text=True, timeout=300)
+        if demo.returncode:  # say why: a bare CalledProcessError hides the failing request
+            raise RuntimeError(f"demo seed failed: {(demo.stderr or demo.stdout).strip()[-600:]}")
         out = subprocess.run([sys.executable, str(Path(__file__).with_name("seed_extra.py")), self.base],
                              check=True, capture_output=True, text=True, timeout=300)
         ids = json.loads(ids_file.read_text())
