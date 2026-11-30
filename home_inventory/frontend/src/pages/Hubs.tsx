@@ -39,7 +39,7 @@ export function TodoPage() {
         </div>
       )}
       <HubTabs tabs={[["sort", "To sort"], ["finish", "To finish"]]} current={tab} />
-      {tab === "sort" ? <SortPhotos /> : <ToFinish />}
+      {tab === "sort" ? <SortPhotos inHub /> : <ToFinish />}
     </>
   );
 }
@@ -93,26 +93,37 @@ export function CarePage({ initial = "equipment" }: { initial?: CareTab }) {
   );
 }
 
-/** Every report in one place. */
+/** Every report in one place; the equipment ones together under Maintenance. */
+type ReportLink = { to: string; icon: typeof FileText; title: string; text: string };
+function ReportList({ reports }: { reports: ReportLink[] }) {
+  return (
+    <div className="list card tight">
+      {reports.map((r) => (
+        <Link key={r.to} to={r.to}>
+          <r.icon size={22} />
+          <div className="grow"><div className="t">{r.title}</div><div className="s">{r.text}</div></div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function ReportsPage() {
-  const reports: { to: string; icon: typeof FileText; title: string; text: string }[] = [
+  const general: ReportLink[] = [
     { to: "/report", icon: FileText, title: "Inventory report", text: "Everything you own by room, with values, serial numbers and paperwork. Print it or download CSV / Excel; estimate values with AI." },
+    { to: "/reports/warranties", icon: ShieldCheck, title: "Warranties & expiry", text: "Warranties ending soon and things to use before they expire." },
+  ];
+  const maintenance: ReportLink[] = [
     { to: "/maintenance/reports", icon: CalendarClock, title: "Maintenance reports", text: "Upcoming and overdue jobs, service history and one consolidated report per machine. Printable." },
     { to: "/reports/season", icon: Leaf, title: "Season mode", text: "Spring get-ready or autumn winterising: every machine's jobs, the parts to buy in one go, fuel and oils, and hour meters to photograph." },
     { to: "/reports/maintenance-plan", icon: Wrench, title: "Maintenance plan & guide", text: "Every machine with its jobs, how often, when they're next due, instructions and parts. Printable." },
-    { to: "/reports/warranties", icon: ShieldCheck, title: "Warranties & expiry", text: "Warranties ending soon and things to use before they expire." },
   ];
   return (
     <div className="page">
       <h1>Reports</h1>
-      <div className="list card tight">
-        {reports.map((r) => (
-          <Link key={r.to} to={r.to}>
-            <r.icon size={22} />
-            <div className="grow"><div className="t">{r.title}</div><div className="s">{r.text}</div></div>
-          </Link>
-        ))}
-      </div>
+      <ReportList reports={general} />
+      <h2 style={{ margin: "20px 0 8px" }}>Maintenance</h2>
+      <ReportList reports={maintenance} />
     </div>
   );
 }

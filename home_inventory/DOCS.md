@@ -18,12 +18,13 @@ The menu is grouped by what you're doing:
 - **Do now:** **Quick photos** (take photos, then the To sort and To finish tabs: photos waiting to be put away and items waiting for details), Put-away route, Check inventory.
 - **Find:** Items, Containers, Locations, Kits, Visual maps.
 - **Look after:** **Equipment & repairs** (tabs for your equipment, maintenance, repair jobs and customers), Restock & shopping, Loans & borrowed.
-- **Set up:** **Labels & tags** (print labels and NFC tags), Reports (every report on one page), Categories, Activity history, **Clean-up** (possible duplicates, and recently deleted: the only trash, where you restore items and containers and administrators delete for good), Settings, and for administrators Voice history.
+- **Reports & history:** Reports (every report on one page; the maintenance ones together under *Maintenance*), Activity history.
+- **Set up:** **Labels & tags** (print labels and NFC tags), Categories, **Clean-up** (possible duplicates, and recently deleted: the only trash, where you restore items and containers and administrators delete for good), Settings (for members, **Account & about**: who you are and what the App is set up with), and for administrators Voice history.
 - On a phone, the bottom bar has Home, Search, **+** (Add item, Quick photos or Add container), Scan and More.
-- Read-only users don't see the pages they can't act on (Labels & tags, Check inventory, Settings) or what the household's things are worth.
+- Read-only users don't see the pages they can't act on (Labels & tags, Check inventory, Settings) or what the household's things are worth. They find Categories under **Find**, and the equipment page is called **Equipment & maintenance** for them, since they don't see repair jobs.
 - An administrator can switch back to the previous menu in **Settings → Menu**; every old page address still works.
 
-Tap a section's heading to fold it away or open it, including the section you're in; the menu remembers your choice. Going to a page opens its section again.
+Tap a section's heading to fold it away or open it, including the section you're in; the menu remembers your choice. Going to a page opens its section again. On a phone, the **More** menu starts with every section open, apart from any you folded.
 
 On an item page, **Previous** and **Next** step through the list you came from (the Items page with its search and filters, or the inventory report), or the whole inventory by name. In the inventory report, tap an item's name to open it.
 ## Configuration

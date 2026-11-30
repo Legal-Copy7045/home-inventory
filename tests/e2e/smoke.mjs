@@ -55,7 +55,7 @@ await shot("03-item");
 
 // Container page lists contents
 await page.goto(BASE + "#/containers/" + box.id);
-await page.getByText("Contents (6)").waitFor();
+await page.getByText("Contents · 3 items (6 pieces)").waitFor();
 await shot("04-container");
 
 // Scan mode with manual barcode entry
@@ -392,7 +392,7 @@ if (tags[0].scan_count !== 1 || tags[0].label !== "Handle") throw new Error(`tag
 const oilItem = (await api("items", { method: "POST", data: { name: "SAE 30 engine oil", quantity: 1, min_quantity: 2, location_id: garage.id } })).items[0];
 await page.goto(BASE + "#/items/" + oilItem.id);
 const restock = page.locator(".card", { has: page.getByRole("heading", { name: "Restock" }) });
-await restock.getByRole("button", { name: "Settings" }).click();
+await restock.getByRole("button", { name: "Restock levels" }).click();
 await page.getByRole("dialog").getByLabel("Restock to").fill("5");
 await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
 await restock.getByText("Below minimum").waitFor();
@@ -403,7 +403,7 @@ await page.getByRole("dialog").getByLabel("Price (optional)").fill("8.99");
 await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
 await restock.getByText("B000BQ7JXA").waitFor();
 await page.goto(BASE + "#/shopping");
-await page.locator("li", { hasText: "SAE 30 engine oil" }).getByRole("button", { name: "4" }).click();
+await page.locator("li", { hasText: "SAE 30 engine oil" }).getByRole("button", { name: "Add 4 SAE 30 engine oil to the shopping list" }).click();
 await page.locator("li", { hasText: "SAE 30 engine oil" }).getByText("On list").waitFor();
 await page.getByRole("button", { name: /Shopping list/ }).click();
 await page.getByRole("button", { name: /Open all at Amazon/ }).click();

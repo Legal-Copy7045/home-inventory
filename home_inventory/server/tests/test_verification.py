@@ -123,6 +123,16 @@ def test_needs_attention(env):
     assert "repairs" not in {g["key"] for g in env.integration().ok("get", "/api/v1/attention")["groups"]}
 
 
+def test_read_only_attention_leaves_out_work_they_cannot_do(env):
+    u = env.admin
+    _shed(u)  # never checked: places to check
+    u.ok("post", "/api/v1/items", json={"name": "Mystery box", "identification_status": "pending"})
+    member = {g["key"] for g in u.ok("get", "/api/v1/attention")["groups"]}
+    assert {"checkups", "to_finish"} <= member
+    viewer = {g["key"] for g in _viewer(env).ok("get", "/api/v1/attention")["groups"]}
+    assert "checkups" not in viewer and "to_finish" not in viewer
+
+
 def test_attention_count_for_home_assistant(env):
     u = env.admin
     u.item("AA batteries", quantity=1, min_quantity=4)

@@ -110,7 +110,7 @@ export function CustomerDetailPage() {
   const c = useApi(() => api.get<CustomerDetail>(`customers/${id}`), [id]);
   const [sheet, setSheet] = useState<null | "edit" | "job" | "equipment" | "contact">(null);
   const { busy, run } = useAction();
-  if (c.error && !c.data) return <ErrorBox error={c.error} retry={c.reload} />;
+  if (c.error && !c.data) return <div className="page"><ErrorBox error={c.error} retry={c.reload} homeLink /></div>;
   if (c.loading && !c.data) return <Spinner />;
   if (c.error || !c.data) return <div className="page"><ErrorBox error={c.error} /></div>;
   const d = c.data;
@@ -322,7 +322,7 @@ export function RepairJobPage() {
   const [sheet, setSheet] = useState<null | "work" | "details" | "status">(null);
   const [nextStatus, setNextStatus] = useState<RepairStatus | null>(null);
   const { busy, run } = useAction();
-  if (job.error && !job.data) return <ErrorBox error={job.error} retry={job.reload} />;
+  if (job.error && !job.data) return <div className="page"><ErrorBox error={job.error} retry={job.reload} homeLink /></div>;
   if (job.loading && !job.data) return <Spinner />;
   if (job.error || !job.data) return <div className="page"><ErrorBox error={job.error} /></div>;
   const j = job.data;
@@ -359,8 +359,11 @@ export function RepairJobPage() {
             </button>
           ))}
         </div>
+        {/* Apart from the everyday steps, so it isn't hit by mistake; the sheet asks to confirm. */}
         {j.status !== "cancelled" && j.status !== "returned" && (
-          <button className="btn small" style={{ marginTop: 10 }} onClick={() => { setNextStatus("cancelled"); setSheet("status"); }}>Cancel job</button>
+          <div className="row" style={{ marginTop: 18, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
+            <button className="btn small danger" disabled={busy} onClick={() => { setNextStatus("cancelled"); setSheet("status"); }}>Cancel job</button>
+          </div>
         )}
       </Section>
 
@@ -449,8 +452,11 @@ function StatusSheet({ j, status, onClose, onDone }: { j: RepairJob; status: Rep
   return (
     <Sheet title={`${j.number}: ${REPAIR_STATUS_LABELS[status]}`} onClose={onClose}>
       <form className="stack" onSubmit={save}>
+        {status === "cancelled" && <p style={{ margin: 0 }}>Cancel {j.number}? Work on it stops; its history stays on record.</p>}
         <label className="field">Note (optional)<input autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder={status === "returned" ? "Collected by…" : status === "awaiting_approval" ? "Quoted $…" : ""} /></label>
-        <button className="btn primary block" disabled={busy}>Set to {REPAIR_STATUS_LABELS[status]}</button>
+        {status === "cancelled"
+          ? <button className="btn danger block" disabled={busy}>Yes, cancel the job</button>
+          : <button className="btn primary block" disabled={busy}>Set to {REPAIR_STATUS_LABELS[status]}</button>}
       </form>
     </Sheet>
   );
@@ -504,7 +510,7 @@ export function WorkOrderPage() {
   const invoice = params.get("invoice") === "1";
   const job = useApi(() => api.get<RepairJob>(`repair-jobs/${id}`), [id]);
   const biz = useApi(() => api.get<{ business_name: string | null; business_details: string | null }>("settings"), []);
-  if (job.error && !job.data) return <ErrorBox error={job.error} retry={job.reload} />;
+  if (job.error && !job.data) return <div className="page"><ErrorBox error={job.error} retry={job.reload} homeLink /></div>;
   if (job.loading && !job.data) return <Spinner />;
   if (job.error || !job.data) return <div className="page"><ErrorBox error={job.error} /></div>;
   const j = job.data;

@@ -118,7 +118,11 @@ export function LabelsPage() {
         ))}
       </div>
       {!appBaseUrl() && !me.app.qr_base_url && <div className="notice" style={{ marginTop: 10 }}>Open this page from the Home Assistant sidebar (or set the QR label link in Settings) so labels open in your phone's camera app.</div>}
-      <button className="btn primary big block" disabled={!total || busy} onClick={print}><Printer size={20} /> Create PDF</button>
+      {/* Stays in view while choosing from a long list. */}
+      <div className="row savebar" style={{ marginTop: 12, alignItems: "center" }}>
+        <b style={{ padding: "0 8px", whiteSpace: "nowrap" }}>{total} selected</b>
+        <button className="btn primary" disabled={!total || busy} onClick={print}><Printer size={20} /> Create PDF</button>
+      </div>
     </div>
   );
 }
@@ -294,7 +298,7 @@ export function SettingsPage() {
 
   return (
     <div className="page">
-      <h1>Settings</h1>
+      <h1>{me.is_admin ? "Settings" : "Account & about"}</h1>
       <Section title="You">
         <p>Signed in through Home Assistant as <b>{me.name}</b> ({me.role.replace("_", "-")}).</p>
         <p className="muted" style={{ margin: 0 }}>Home Inventory {s.data.version}</p>

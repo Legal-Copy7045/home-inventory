@@ -66,8 +66,9 @@ const MaintenanceReportsPage = page(() => import("./pages/Equipment"), "Maintena
 const VerifyPage = page(() => import("./pages/Verify"), "VerifyPage");
 const AttentionPage = page(() => import("./pages/Verify"), "AttentionPage");
 
-// edit: members and up; admin: administrators; noRo: not for read-only users (nothing they can do there).
-type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean; edit?: boolean; admin?: boolean; noRo?: boolean };
+// edit: members and up; admin: administrators; noRo: not for read-only users (nothing they can do there);
+// onlyRo: only for read-only users (a second place for an entry they'd otherwise find alone under a heading).
+type NavEntry = { to: string; label: string; icon: typeof Home; end?: boolean; edit?: boolean; admin?: boolean; noRo?: boolean; onlyRo?: boolean };
 type NavGroup = { title: string | null; items: NavEntry[] };
 
 // The menu before 0.45.0 ("classic"), kept so an administrator can switch back in Settings.
@@ -127,23 +128,33 @@ const GROUPED_GROUPS: NavGroup[] = [
     { to: "/locations", label: "Locations", icon: MapPin },
     { to: "/kits", label: "Kits", icon: Boxes },
     { to: "/maps", label: "Visual maps", icon: MapIcon },
+    { to: "/categories", label: "Categories", icon: Tags, onlyRo: true },
   ] },
   { title: "Look after", items: [
     { to: "/care", label: "Equipment & repairs", icon: Tractor },
     { to: "/shopping", label: "Restock & shopping", icon: ShoppingCart },
     { to: "/loans", label: "Loans & borrowed", icon: Handshake },
   ] },
+  { title: "Reports & history", items: [
+    { to: "/reports", label: "Reports", icon: FileText },
+    { to: "/activity", label: "Activity history", icon: Activity },
+  ] },
   { title: "Set up", items: [
     { to: "/labels-tags", label: "Labels & tags", icon: Printer, noRo: true },
-    { to: "/reports", label: "Reports", icon: FileText },
-    { to: "/categories", label: "Categories", icon: Tags },
-    { to: "/activity", label: "Activity history", icon: Activity },
+    { to: "/categories", label: "Categories", icon: Tags, noRo: true },
     { to: "/cleanup", label: "Clean-up", icon: Trash2, edit: true },
     { to: "/settings", label: "Settings", icon: Settings, noRo: true },
     { to: "/voice-history", label: "Voice history", icon: Mic, admin: true },
   ] },
 ];
 const menuFor = (layout?: string) => (layout === "classic" ? CLASSIC_GROUPS : GROUPED_GROUPS);
+// A few entries read differently by role, in the menu and as the page title:
+// members' Settings has nothing to set, and read-only users see no repairs.
+function roleLabel(path: string, me: Me): string | null {
+  if (path === "/settings" && !me.is_admin) return "Account & about";
+  if ((path === "/care" || path === "/equipment") && !me.can_edit) return "Equipment & maintenance";
+  return null;
+}
 // Every menu destination is a top-level page: no Back arrow there.
 const ROOTS = new Set(["/search", "/equipment", "/labels", "/tags", "/duplicates", "/deleted", "/capture",
   ...[...CLASSIC_GROUPS, ...GROUPED_GROUPS].flatMap((g) => g.items.map((n) => n.to))]);
@@ -151,7 +162,7 @@ const ROOTS = new Set(["/search", "/equipment", "/labels", "/tags", "/duplicates
 // Page titles: the same words as the menu (checked by /walkthrough).
 const TITLES: [RegExp, string][] = [
   [/^\/$/, "Home"], [/^\/search/, "Search"], [/^\/add/, "Add item"], [/^\/scan/, "Scan"], [/^\/items\/\d+/, "Item"], [/^\/items/, "Items"],
-  [/^\/containers\/\d+\/checklist/, "Printed checklist"], [/^\/containers\/\d+/, "Container"], [/^\/containers/, "Containers"], [/^\/locations/, "Locations"], [/^\/maps/, "Visual maps"], [/^\/labels(?!-tags)/, "Print labels"],
+  [/^\/containers\/\d+\/checklist/, "Printed checklist"], [/^\/containers\/\d+/, "Container"], [/^\/containers/, "Containers"], [/^\/locations\/\d+/, "Location"], [/^\/locations/, "Locations"], [/^\/maps\/\d+/, "Map"], [/^\/maps/, "Visual maps"], [/^\/labels(?!-tags)/, "Print labels"],
   [/^\/capture/, "Quick photos"], [/^\/to-finish/, "To finish"], [/^\/sort/, "To sort"], [/^\/deleted/, "Recently deleted"], [/^\/report(?!s)/, "Inventory report"], [/^\/duplicates/, "Possible duplicates"], [/^\/maintenance\/reports/, "Maintenance reports"], [/^\/maintenance/, "Maintenance"], [/^\/kits\/\d+/, "Kit"], [/^\/tags/, "NFC tags"], [/^\/shopping/, "Restock & shopping"], [/^\/tag\//, "Tag"], [/^\/kits/, "Kits"], [/^\/customers\/\d+/, "Customer"], [/^\/customers/, "Customers"], [/^\/repairs\/\d+\/print/, "Work order"], [/^\/repairs\/\d+/, "Repair job"], [/^\/repairs/, "Repairs"], [/^\/activity/, "Activity history"], [/^\/loans/, "Loans & borrowed"], [/^\/settings/, "Settings"], [/^\/todo/, "To sort & finish"], [/^\/labels-tags/, "Labels & tags"], [/^\/cleanup/, "Clean-up"], [/^\/categories/, "Categories"], [/^\/voice-history/, "Voice history"], [/^\/care/, "Equipment & repairs"], [/^\/reports\/maintenance-plan/, "Maintenance plan"], [/^\/reports\/season/, "Season mode"], [/^\/reports\/warranties/, "Warranties & expiry"], [/^\/put-away/, "Put-away route"], [/^\/verify/, "Check inventory"], [/^\/attention/, "Needs attention"], [/^\/equipment\/\d+/, "Equipment"], [/^\/equipment/, "Equipment & repairs"], [/^\/reports/, "Reports"],
 ];
 
@@ -290,7 +301,7 @@ function Shell({ me }: { me: Me }) {
   const layout = me.app.menu_layout;
   const found = TITLES.find(([re]) => re.test(loc.pathname))?.[1] || "Home Inventory";
   // Menu label = page title: in the grouped menu the photo hub is "Quick photos".
-  const title = layout !== "classic" && loc.pathname.startsWith("/todo") ? "Quick photos" : found;
+  const title = layout !== "classic" && loc.pathname.startsWith("/todo") ? "Quick photos" : roleLabel(loc.pathname, me) || found;
   const isRoot = ROOTS.has(loc.pathname);
   // On a phone the top bar already shows the title: mark a page heading that
   // only repeats it, so CSS can hide it there (pages load lazily, so watch).
@@ -305,23 +316,27 @@ function Shell({ me }: { me: Me }) {
     return () => obs.disconnect();
   }, [title]);
   const [adding, setAdding] = useState(false);
-  const allowed = (n: NavEntry) => (!n.edit || me.can_edit) && (!n.admin || me.is_admin) && (!n.noRo || me.role !== "read_only");
-  const groups = menuFor(layout).map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length);
+  const ro = me.role === "read_only";
+  const allowed = (n: NavEntry) => (!n.edit || me.can_edit) && (!n.admin || me.is_admin) && (!n.noRo || !ro) && (!n.onlyRo || ro);
+  const groups = menuFor(layout).map((g) => ({ ...g, items: g.items.filter(allowed).map((n) => ({ ...n, label: roleLabel(n.to, me) || n.label })) }))
+    .filter((g) => g.items.length);
   // Menu sections fold away.  Each heading always opens and closes it; the
   // section holding the current page opens when you arrive there (and can
   // still be closed).  ``opened`` holds explicit choices: true / false.
+  // The phone's More sheet starts with every section open (each page two taps
+  // away); a section someone folded stays folded.
   const [opened, setOpened] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem("hi.menu.open") || "{}") as Record<string, boolean>; } catch { return {}; }
   });
   const here = (g: { items: NavEntry[] }) => g.items.some((n) => (n.end ? loc.pathname === n.to : loc.pathname === n.to || loc.pathname.startsWith(n.to + "/")));
-  const isOpen = (g: { title: string | null; items: NavEntry[] }) =>
-    !g.title || g.items.length === 1 || (opened[g.title] ?? here(g));
+  const isOpen = (g: { title: string | null; items: NavEntry[] }, sheet = false) =>
+    !g.title || g.items.length === 1 || (opened[g.title] ?? (sheet || here(g)));
   const save = (next: Record<string, boolean>) => {
     try { localStorage.setItem("hi.menu.open", JSON.stringify(next)); } catch { /* private mode */ }
     return next;
   };
-  const toggle = (g: { title: string | null; items: NavEntry[] }) => {
-    const now = isOpen(g);
+  const toggle = (g: { title: string | null; items: NavEntry[] }, sheet = false) => {
+    const now = isOpen(g, sheet);
     setOpened((o) => save({ ...o, [g.title!]: !now }));
   };
   // Arriving at a page opens its section, even if it was folded earlier.
@@ -330,10 +345,10 @@ function Shell({ me }: { me: Me }) {
     if (g?.title && opened[g.title] === false) setOpened((o) => save({ ...o, [g.title!]: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.pathname]);
-  const heading = (g: { title: string | null; items: NavEntry[] }, cls: string) => g.title && g.items.length > 1 && (
-    <button type="button" className={cls} aria-expanded={isOpen(g)} onClick={() => toggle(g)}>
-      {isOpen(g) ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {g.title}
-      {!isOpen(g) && <span className="nav-count">{g.items.length}</span>}
+  const heading = (g: { title: string | null; items: NavEntry[] }, cls: string, sheet = false) => g.title && g.items.length > 1 && (
+    <button type="button" className={cls} aria-expanded={isOpen(g, sheet)} onClick={() => toggle(g, sheet)}>
+      {isOpen(g, sheet) ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {g.title}
+      {!isOpen(g, sheet) && <span className="nav-count">{g.items.length}</span>}
     </button>
   );
   return (
@@ -441,8 +456,8 @@ function Shell({ me }: { me: Me }) {
             const rows = g.items.filter((n) => !inBar.includes(n.to));
             return rows.length ? (
               <Fragment key={g.title || "main"}>
-                {heading({ ...g, items: rows }, "menu-group")}
-                {isOpen({ ...g, items: rows }) && (
+                {heading({ ...g, items: rows }, "menu-group", true)}
+                {isOpen({ ...g, items: rows }, true) && (
                   <div className="quick" style={{ marginBottom: 8 }}>
                     {rows.map((n) => <NavLink key={n.to} to={n.to} onClick={() => setMore(false)}><span className="ico"><n.icon size={20} /></span>{n.label}</NavLink>)}
                   </div>

@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from ..auth import Actor, current_actor, get_db, require_member
-from ..models import Item, VerificationSession
+from ..models import Item, Role, VerificationSession
 from ..services import verification as svc
 from ..services.inventory import NotFound
 from .routes import _get_or_404
@@ -137,4 +137,4 @@ def needs_attention(actor: Actor = Depends(current_actor), db: Session = Depends
     """Everything that needs taking care of, most urgent first."""
     from ..services import attention
 
-    return attention.collect(db, bool(db.info.get("can_view_customers", False)))
+    return attention.collect(db, bool(db.info.get("can_view_customers", False)), can_edit=actor.can(Role.member))

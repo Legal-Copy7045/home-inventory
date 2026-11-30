@@ -5,7 +5,8 @@ parts, stock, taken and lent things, repairs, enrichment, check-ups,
 warranties) into groups, each with a severity, a count, a few entries
 linking to where to act, and a link to the full list.  Nothing here changes
 data.  Customer repair jobs appear only for people who may see customers
-(the session's privacy filter hides them otherwise).
+(the session's privacy filter hides them otherwise).  Read-only users don't
+get "Items to finish" or "Places to check": both lead to work they can't do.
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ def _aware(dt: datetime | None) -> datetime | None:
     return dt.replace(tzinfo=UTC) if dt is not None and dt.tzinfo is None else dt
 
 
-def collect(db: Session, can_view_customers: bool, today: date | None = None) -> dict[str, Any]:
+def collect(db: Session, can_view_customers: bool, today: date | None = None, *, can_edit: bool = True) -> dict[str, Any]:
     today = today or date.today()
     now = datetime.now(UTC)
     groups: list[dict[str, Any] | None] = []
@@ -128,16 +129,17 @@ def collect(db: Session, can_view_customers: bool, today: date | None = None) ->
         {"title": e["name"], "detail": {"generic": "using a generic schedule", "no_manual": "no manual on file",
                                         "manual_not_read": "manual attached, not read yet"}[e["plan"]],
          "link": f"/equipment/{e['id']}"} for e in no_plan], "/equipment"))
-    unfinished = db.scalar(select(func.count()).select_from(Item).join(Product, Product.id == Item.product_id).where(
-        Item.deleted_at.is_(None), Product.identification_status == IdentificationStatus.pending)) or 0
-    groups.append(_group("to_finish", "Items to finish", "info", [], "/todo", count=unfinished,
-                         hint=f"{unfinished} item{'s' if unfinished != 1 else ''} still need{'s' if unfinished == 1 else ''} details"))
-    from . import checkups
+    if can_edit:
+        unfinished = db.scalar(select(func.count()).select_from(Item).join(Product, Product.id == Item.product_id).where(
+            Item.deleted_at.is_(None), Product.identification_status == IdentificationStatus.pending)) or 0
+        groups.append(_group("to_finish", "Items to finish", "info", [], "/todo", count=unfinished,
+                             hint=f"{unfinished} item{'s' if unfinished != 1 else ''} still need{'s' if unfinished == 1 else ''} details"))
+        from . import checkups
 
-    places = checkups.due(db, limit=SHOWN)
-    groups.append(_group("checkups", "Places to check", "info", [
-        {"title": p["path"] or p["name"], "detail": "never checked" if not p.get("last_checked") else
-         f"last checked {p['last_checked'][:10]}", "link": f"/verify?{p['type']}={p['id']}"} for p in places], "/verify"))
+        places = checkups.due(db, limit=SHOWN)
+        groups.append(_group("checkups", "Places to check", "info", [
+            {"title": p["path"] or p["name"], "detail": "never checked" if not p.get("last_checked") else
+             f"last checked {p['last_checked'][:10]}", "link": f"/verify?{p['type']}={p['id']}"} for p in places], "/verify"))
     soon_w = today + timedelta(days=30)
     warr = db.scalars(select(Item).where(Item.deleted_at.is_(None), Item.warranty_expires.is_not(None),
                                          Item.warranty_expires >= today, Item.warranty_expires <= soon_w, household_only())

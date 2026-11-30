@@ -129,7 +129,7 @@ export function ShoppingPage() {
           {r.on_list.length ? (
             <span className={`badge ${r.in_cart ? "ok" : "blue"}`}>{r.in_cart ? "In cart" : "On list"}</span>
           ) : r.suggested_quantity > 0 && me.can_edit ? (
-            <button className="btn small primary" disabled={busy} onClick={() => addToList(r)}><Plus size={16} /> {r.suggested_quantity}</button>
+            <button className="btn small primary" disabled={busy} onClick={() => addToList(r)} aria-label={`Add ${r.suggested_quantity} ${r.name} to the shopping list`}><Plus size={16} /> Add {r.suggested_quantity}</button>
           ) : null}
         </li>
       ))}
@@ -413,7 +413,7 @@ export function RestockSection({ productId, edit, hideWhenEmpty, request }: { pr
   };
   const stateBadge = { below_minimum: ["danger", "Below minimum"], at_minimum: ["warn", "At minimum"], approaching: ["warn", "Getting low"], ok: ["ok", "Stocked"] }[x.status.state];
   return (
-    <Section title="Restock" action={edit && <button className="btn small" onClick={() => setSheet("settings")}>Settings</button>}>
+    <Section title="Restock" action={edit && <button className="btn small" onClick={() => setSheet("settings")}>Restock levels</button>}>
       {tracked ? (
         <div className="row between wrap" style={{ marginBottom: 8 }}>
           <span>{x.status.stock}{x.status.unit ? ` ${x.status.unit}` : ""} in stock · minimum {x.status.minimum ?? "–"} · restock to {x.status.target ?? "–"} <span className={`badge ${stateBadge[0]}`}>{stateBadge[1]}</span></span>
