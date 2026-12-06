@@ -81,7 +81,7 @@ jobs:
           python -m venv /tmp/audit
           /tmp/audit/bin/pip install -q pip-audit ./home_inventory/server
           /tmp/audit/bin/pip-audit --skip-editable --progress-spinner off
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         if: needs.changes.outputs.lockfiles == 'true' || needs.changes.outputs.full == 'true'
         with:
           node-version: "24"
@@ -93,12 +93,12 @@ jobs:
   privacy:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2ada1f4745f195b30e8f7fd909f38f654f0a255 # v1.6.2
 
   privacy-denylist:
     needs: changes
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
-    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@d2ada1f4745f195b30e8f7fd909f38f654f0a255 # v1.6.2
     with: {denylist: true}
     # Only the one secret it needs, not every secret of the repository.
     secrets:
@@ -107,7 +107,7 @@ jobs:
   secrets:
     needs: changes
     if: github.event_name != 'push'
-    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@d2ada1f4745f195b30e8f7fd909f38f654f0a255 # v1.6.2
     with: {full-history: "${{ needs.changes.outputs.full == 'true' }}"}
 
   # ---- slow groups: each only when its files changed (or weekly) ----
@@ -142,7 +142,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
       - name: Build UI (served by the App under test)
@@ -285,7 +285,7 @@ jobs:
     if: needs.changes.outputs.release == 'true'
     permissions:
       contents: write
-    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@d2fcec8728f2702eb52df5a553baf2976ed6e5cf # v1.4.0
+    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@d2ada1f4745f195b30e8f7fd909f38f654f0a255 # v1.6.2
     with:
       title: "Home Inventory"
 
