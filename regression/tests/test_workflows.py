@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 WF = ROOT / ".github/workflows"
-STANDARDS = "Legal-Copy7045/project-standards/.github/workflows/"
+STANDARDS = "suspicious-goose/project-standards/.github/workflows/"
 
 
 def load(name: str) -> dict:
@@ -197,7 +197,7 @@ def test_container_images_in_steps_are_pinned_by_digest():
     """Third-party images run from steps (STANDARD.md 1.5); the App's own ghcr images are built here, not pulled."""
     seen = []
     for path in WF.glob("*.y*ml"):
-        for m in re.finditer(r"\b((?:aquasec|ghcr\.io/(?!legal-copy7045))[\w./-]*:[\w.-]+\S*)", path.read_text()):
+        for m in re.finditer(r"\b((?:aquasec|ghcr\.io/(?!suspicious-goose))[\w./-]*:[\w.-]+\S*)", path.read_text()):
             seen.append(m.group(1))
             assert "@sha256:" in m.group(1), f"{path.name}: {m.group(1)} is not pinned by digest"
     assert any(s.startswith("aquasec/trivy") for s in seen)  # the check really looked at the Trivy image

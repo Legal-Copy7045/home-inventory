@@ -7,8 +7,8 @@ Anyone can already install from the public repository URL. These steps make inst
 `.github/workflows/images.yml` runs right after the release path creates a GitHub release (below). It checks out the release tag, checks that every version number matches it, builds `aarch64` and `amd64` images, tests that the amd64 image starts, and only when both images built and the test passed pushes both (a separate `push` job that needs every architecture, so a failed check publishes neither):
 
 ```
-ghcr.io/legal-copy7045/aarch64-home-inventory:<version>
-ghcr.io/legal-copy7045/amd64-home-inventory:<version>
+ghcr.io/suspicious-goose/aarch64-home-inventory:<version>
+ghcr.io/suspicious-goose/amd64-home-inventory:<version>
 ```
 
 **Done (0.13.1):** both packages are public and `config.yaml` has the `image:` line. These were the first-time steps:
@@ -18,7 +18,7 @@ ghcr.io/legal-copy7045/amd64-home-inventory:<version>
 3. Add this line to `home_inventory/config.yaml` (next to `version:`), release a patch version, and publish that release too:
 
    ```yaml
-   image: "ghcr.io/legal-copy7045/{arch}-home-inventory"
+   image: "ghcr.io/suspicious-goose/{arch}-home-inventory"
    ```
 
    From then on, Home Assistant downloads the image for the version in `config.yaml`. **Every version must have a published release.** If the image for a version is missing, installs and updates of that version fail. Releases publish themselves when a version bump is merged (below). The images take about three minutes to build, so an update tried in the first few minutes after a merge can fail; it works once the **CI** run on `main` (its `images` and `push` jobs) is green.
