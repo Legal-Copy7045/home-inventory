@@ -1,7 +1,7 @@
 # Stable IDs for the unit checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: T
-next: 845
+next: 867
 ids:
   T0001:
     key: server:tests/test_ai.py::test_identify_item_returns_suggestion_for_review
@@ -2165,6 +2165,7 @@ ids:
   T0720:
     key: integration:(suite)
     added: '2026-11-27'
+    retired: '2026-12-28'
   T0721:
     key: qc:regression/tests/test_workflows.py::test_container_images_in_steps_are_pinned_by_digest
     added: '2026-11-29'
@@ -2537,3 +2538,70 @@ ids:
   T0844:
     key: server:tests/test_replenishment.py::test_read_only_restock_estimate_does_not_reveal_the_price_paid
     added: '2026-11-30'
+  T0845:
+    key: frontend:src/empty.test.ts::empty state > shows the goose only where asked, with no words of his own
+    added: '2026-12-28'
+  T0846:
+    key: qc:regression/tests/test_audit_ignores.py::test_an_advisory_is_ignored_through_its_end_date_only
+    added: '2026-12-28'
+  T0847:
+    key: qc:regression/tests/test_audit_ignores.py::test_every_entry_has_an_end_date_and_a_reason
+    added: '2026-12-28'
+  T0848:
+    key: qc:regression/tests/test_audit_ignores.py::test_ci_takes_its_ignores_from_the_list_only
+    added: '2026-12-28'
+  T0849:
+    key: qc:regression/tests/test_audit_ignores.py::test_the_app_does_not_use_imagemath
+    added: '2026-12-28'
+  T0850:
+    key: qc:regression/tests/test_audit_ignores.py::test_the_script_runs
+    added: '2026-12-28'
+  T0851:
+    key: integration:::tests.integration.test_custom_sentences
+    added: '2026-12-28'
+    retired: '2026-12-28'
+  T0852:
+    key: integration:tests/integration/test_local_only.py::test_numeric_ipv4_spellings_count_as_their_address[http://134744072:8100-refuse]
+    added: '2026-12-28'
+  T0853:
+    key: integration:tests/integration/test_local_only.py::test_numeric_ipv4_spellings_count_as_their_address[http://0x08080808:8100-refuse]
+    added: '2026-12-28'
+  T0854:
+    key: integration:tests/integration/test_local_only.py::test_numeric_ipv4_spellings_count_as_their_address[http://010.0.0.1:8100-refuse]
+    added: '2026-12-28'
+  T0855:
+    key: integration:tests/integration/test_local_only.py::test_numeric_ipv4_spellings_count_as_their_address[http://3232235777:8100-local]
+    added: '2026-12-28'
+  T0856:
+    key: integration:tests/integration/test_local_only.py::test_numeric_ipv4_spellings_count_as_their_address[http://0x7f000001:8100-local]
+    added: '2026-12-28'
+  T0857:
+    key: integration:tests/integration/test_local_only.py::test_every_request_is_checked_and_pinned_to_the_checked_address
+    added: '2026-12-28'
+  T0858:
+    key: integration:tests/integration/test_local_only.py::test_https_name_keeps_its_certificate_check
+    added: '2026-12-28'
+  T0859:
+    key: integration:tests/integration/test_local_only.py::test_photo_view_forwards_only_the_user_id
+    added: '2026-12-28'
+  T0860:
+    key: integration:tests/integration/test_security_review.py::test_display_name_is_never_sent_as_the_username
+    added: '2026-12-28'
+  T0861:
+    key: integration:tests/integration/test_security_review.py::test_client_never_follows_a_redirect
+    added: '2026-12-28'
+  T0862:
+    key: integration:tests/integration/test_security_review.py::test_photo_view_forwards_only_the_user_id
+    added: '2026-12-28'
+  T0863:
+    key: integration:tests/integration/test_security_review.py::test_voice_helpers_leave_out_customer_equipment
+    added: '2026-12-28'
+  T0864:
+    key: integration:tests/integration/test_security_review.py::test_loans_answer_leaves_out_customer_equipment
+    added: '2026-12-28'
+  T0865:
+    key: integration:tests/integration/test_security_review.py::test_voice_loans_answer_never_names_customer_equipment
+    added: '2026-12-28'
+  T0866:
+    key: integration:tests/integration/test_security_review.py::test_voice_answer_never_names_customer_equipment
+    added: '2026-12-28'

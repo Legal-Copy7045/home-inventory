@@ -1,7 +1,7 @@
 # Stable IDs for the findings checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: F
-next: 58
+next: 75
 ids:
   F0001:
     key: sha256:a051833cdfc22fb4399a7e75
@@ -174,3 +174,54 @@ ids:
   F0057:
     key: sha256:23483e931195cb6bef9fc284
     added: '2026-11-30'
+  F0058:
+    key: sha256:3f40b54293b8bf856f6db58d
+    added: '2026-12-28'
+  F0059:
+    key: sha256:1fd5bbaeadac2db0cb4362cf
+    added: '2026-12-28'
+  F0060:
+    key: sha256:e665dd7fb8f56ad50f44a28f
+    added: '2026-12-28'
+  F0061:
+    key: sha256:f91515d7a96431c5e6778696
+    added: '2026-12-28'
+  F0062:
+    key: sha256:913339e7d448a5a94f7b1735
+    added: '2026-12-28'
+  F0063:
+    key: sha256:6a892b9eb3af0d365e3570bf
+    added: '2026-12-28'
+  F0064:
+    key: sha256:b2e254ef6083e435793ca215
+    added: '2026-12-28'
+  F0065:
+    key: sha256:a6e6d7c72dd798c0f76e2698
+    added: '2026-12-28'
+  F0066:
+    key: sha256:35ac773ef0e355e404d536f3
+    added: '2026-12-28'
+  F0067:
+    key: sha256:7182dd5938ba2331e3045df1
+    added: '2026-12-28'
+  F0068:
+    key: sha256:10fdfb14e403d1ae7b23549c
+    added: '2026-12-28'
+  F0069:
+    key: sha256:d3627beec16afc27e31ee688
+    added: '2026-12-28'
+  F0070:
+    key: sha256:ef6fd1c0582ae37eb07d1fc5
+    added: '2026-12-28'
+  F0071:
+    key: sha256:e55fbb6ffb1d2f46fc6bf0b5
+    added: '2026-12-28'
+  F0072:
+    key: sha256:2a48e7ed069fec103aed9ff6
+    added: '2026-12-28'
+  F0073:
+    key: sha256:d4b2a1a7d73d61451247d302
+    added: '2026-12-28'
+  F0074:
+    key: sha256:e48341f7d88fec164f223edb
+    added: '2026-12-28'
