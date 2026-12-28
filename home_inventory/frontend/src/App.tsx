@@ -2,7 +2,7 @@ import { Fragment, Suspense, lazy, useEffect, useState, type ComponentType } fro
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Activity, ArrowLeft, Box, Mic, Tags, ChevronDown, ChevronRight, Copy, Handshake, Home, ListChecks, Map as MapIcon, MapPin, Menu, Package, Plus, Printer, ScanLine, Search, Settings, Trash2,  Boxes, Nfc, ShoppingCart, Camera, FileText, Route as RouteIcon, Tractor, BellRing, ClipboardCheck } from "lucide-react";
 import { api, appBaseUrl, labelRef, type Me, type QrTarget } from "./api";
-import { MeContext, Sheet, Spinner, ToastHost, useToast } from "./components/ui";
+import { Empty, MeContext, Sheet, Spinner, ToastHost, useToast } from "./components/ui";
 import { DashboardPage, ItemsPage, LocationDetailPage, LocationsPage, SearchBox, SearchPage } from "./pages/Browse";
 // Quick photos stays in the main bundle: it has to open offline.
 import QuickCapture from "./pages/QuickCapture";
@@ -426,7 +426,7 @@ function Shell({ me }: { me: Me }) {
           <Route path="/activity" element={<ActivityPage />} />
           <Route path="/loans" element={<LoansPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<div className="page"><div className="empty">Page not found.</div></div>} />
+          <Route path="*" element={<div className="page"><Empty goose>Page not found.</Empty></div>} />
         </Routes>
         </Suspense>
       </div>

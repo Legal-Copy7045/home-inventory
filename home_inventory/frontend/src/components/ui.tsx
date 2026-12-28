@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useNavigate } from "react-router-dom";
 import { Box, ChevronRight, MapPin, Package, X } from "lucide-react";
 import { url, type Container, type Item, type Me, type Placement, STATUS_LABELS } from "../api";
+import gooseUrl from "../goose.webp";
 
 // ---------------------------------------------------------------- data hooks
 
@@ -322,6 +323,7 @@ export function Section({ title, action, children, tight }: { title: string; act
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="empty">{children}</div>;
+/** `goose`: he stands above the message on a page with nothing left to do (never on a list inside a busy page). */
+export function Empty({ children, goose }: { children: ReactNode; goose?: boolean }) {
+  return <div className="empty">{goose && <img className="empty-goose" src={gooseUrl} alt="" width={35} height={64} />}{children}</div>;
 }

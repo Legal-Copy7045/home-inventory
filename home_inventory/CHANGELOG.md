@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.45.1
+
+- A small goose stands above the message on pages with nothing left to do, such as Put away and Needs attention.
+- Updated libraries.
+
 ## 0.45.0
 
 - **A simpler menu**, grouped by when you need things: **Do now**, **Find**, **Look after**, **Reports & history** and **Set up**. On a phone every section of More starts open. Prefer the old one? An administrator can switch back in Settings → Menu.

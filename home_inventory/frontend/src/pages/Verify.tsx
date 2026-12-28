@@ -251,7 +251,7 @@ export function AttentionPage() {
           <div className="tabs" role="tablist" style={{ marginBottom: 12 }}>
             {(["all", "urgent", "soon", "info"] as const).map((k) => <button key={k} role="tab" aria-selected={show === k} className={show === k ? "active" : ""} onClick={() => setShow(k)}>{{ all: "All", urgent: "Urgent", soon: "Soon", info: "When you can" }[k]}</button>)}
           </div>
-          {!a.data.groups.length && <div className="card"><Empty>Nothing needs attention. Everything is up to date.</Empty></div>}
+          {!a.data.groups.length && <div className="card"><Empty goose>Nothing needs attention. Everything is up to date.</Empty></div>}
           {a.data.groups.filter((g) => show === "all" || g.severity === show).map((g) => (
             <div key={g.key} className="card" style={{ marginBottom: 10, borderLeft: `4px solid ${color[g.severity]}` }}>
               <div className="row between wrap">

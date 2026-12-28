@@ -16,7 +16,7 @@ export default function ToFinish() {
           items={list.data?.items || []}
           total={list.data?.total}
           onChanged={list.reload}
-          empty={<Empty>Nothing to finish. Use <b>Quick photos</b> to photograph several items in a row and add their details later.</Empty>}
+          empty={<Empty goose>Nothing to finish. Use <b>Quick photos</b> to photograph several items in a row and add their details later.</Empty>}
           renderRow={(i) => (
             <Link to={`/items/${i.id}?finish=1`}>
               <Thumb src={i.photo?.thumb_url} />

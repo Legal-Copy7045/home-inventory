@@ -5,6 +5,15 @@ All notable changes to Home Inventory (the App and the companion integration), n
 Each section is the text of its GitHub release. Versions up to 0.43.1 are described in
 [home_inventory/CHANGELOG.md](home_inventory/CHANGELOG.md) and `docs/release-notes/`.
 
+## [0.45.1] - 2026-12-28
+
+A small goose keeps you company when there's nothing left to do.
+
+### Changed
+- When a page has nothing to do (Needs attention, Put away, the shopping list, photos to sort, items to finish), a
+  small goose stands above the message. He's gone as soon as there's something to do.
+- Updated libraries.
+
 ## [0.45.0] - 2026-11-30
 
 A menu grouped by when you need things, fewer separate pages, and the fixes from the full check of 0.44.1.

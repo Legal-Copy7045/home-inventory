@@ -71,7 +71,7 @@ export default function SortPhotos({ inHub = false }: { inHub?: boolean }) {
       </p>
       <ErrorBox error={list.error} />
       {list.error && !list.data ? <ErrorBox error={list.error} retry={list.reload} /> : list.loading && !list.data ? <Spinner /> : !groups.length ? (
-        <div className="card"><Empty>Nothing to sort. Use <b>Quick photos</b> to photograph shelf after shelf, then say where each shelf is here.</Empty></div>
+        <div className="card"><Empty goose>Nothing to sort. Use <b>Quick photos</b> to photograph shelf after shelf, then say where each shelf is here.</Empty></div>
       ) : (
         groups.map((g) => {
           const header = g.batch !== lastBatch ? when(g.taken_at) : null;
