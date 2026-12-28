@@ -65,7 +65,7 @@ def collect(db: Session, can_view_customers: bool, today: date | None = None, *,
     soon = [t for t in hub.report(db, "upcoming", days=14, today=today)["tasks"]]
     groups.append(_group("maintenance_due", "Maintenance due in the next two weeks", "soon", [
         {"title": f"{t['item']['name']}: {t['title']}", "detail": _due(t), "link": f"/equipment/{t['item']['id']}"}
-        for t in soon], "/maintenance/reports?kind=upcoming&days=30"))
+        for t in soon], "/maintenance/reports?kind=upcoming&days=14"))
     short = [ln for ln in parts_svc.readiness(db, within_days=30)["lines"] if ln["status"] in ("missing", "partial")]
     groups.append(_group("parts_short", "Parts needed for upcoming maintenance", "soon", [
         {"title": ln["product"]["name"],
@@ -175,8 +175,12 @@ def _due(t: dict[str, Any]) -> str:
         if t.get("hours_left") is not None and t["hours_left"] <= 0:
             bits.append(f"{abs(t['hours_left']):g} h")
         return "overdue" + (f" by {' / '.join(bits)}" if bits else "")
-    if t.get("days_left") is not None:
-        return "due today" if t["days_left"] == 0 else f"due in {t['days_left']} days"
+    # Both triggers, hours first, as the Equipment list shows them: a job due in 3 h isn't "due in 180 days".
+    if t.get("days_left") == 0:
+        return "due today"
+    bits = []
     if t.get("hours_left") is not None:
-        return f"due in {t['hours_left']:g} h"
-    return "due soon"
+        bits.append(f"in {t['hours_left']:g} h")
+    if t.get("days_left") is not None:
+        bits.append(f"in {t['days_left']} days")
+    return f"due {' or '.join(bits)}" if bits else "due soon"

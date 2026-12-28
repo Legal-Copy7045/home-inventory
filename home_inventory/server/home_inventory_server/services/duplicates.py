@@ -213,7 +213,7 @@ QUANTITY_MODES = ("separate", "sum", "same")
 def _busy(db: Session, item: Item) -> str | None:
     """Why this holding can't be folded into another record (something else
     refers to it), or None."""
-    from ..models import EquipmentProfile, ItemOwner, ItemRelation, KitMember, Loan, Tag
+    from ..models import EquipmentProfile, ItemOwner, ItemRelation, KitMember, Loan, StockReservation, Tag
 
     if item.status.value in ("on_loan", "in_use", "temporarily_relocated", "missing"):
         return f"it's {item.status.value.replace('_', ' ')}"
@@ -221,6 +221,8 @@ def _busy(db: Session, item: Item) -> str | None:
         (EquipmentProfile, EquipmentProfile.item_id == item.id, "it's managed equipment"),
         (ItemOwner, ItemOwner.item_id == item.id, "it belongs to a customer"),
         (Loan, (Loan.item_id == item.id) & Loan.returned_at.is_(None), "it's lent out"),
+        (StockReservation, (StockReservation.item_id == item.id) & StockReservation.released_at.is_(None)
+         & StockReservation.consumed_at.is_(None), "some of it is reserved for a repair"),
         (Tag, (Tag.target_type == "item") & (Tag.target_id == item.id), "it has an NFC tag"),
         (KitMember, KitMember.item_id == item.id, "it's in a kit"),
         (ItemRelation, (ItemRelation.from_item_id == item.id) | (ItemRelation.to_item_id == item.id),
@@ -273,6 +275,29 @@ def _combine(db: Session, actor: Actor, product: Product, mode: str, ids: set[in
     return {"combined": combined, "kept_apart": kept_apart}
 
 
+def _repoint_parts(db: Session, keep: Product, other: Product) -> None:
+    """Maintenance parts, fitments and part links that name ``other`` now name ``keep``. One that ``keep`` already
+    has (or that would link it to itself) goes instead."""
+    from ..models import PartFitment, ProductLink, TaskPart
+
+    db.execute(update(TaskPart).where(TaskPart.product_id == other.id).values(product_id=keep.id))
+    for model, a, b, same in ((PartFitment, "equipment_product_id", "part_product_id", "role"),
+                              (ProductLink, "product_id", "target_id", "kind")):
+        ca, cb = getattr(model, a), getattr(model, b)
+        rows = db.scalars(select(model).where((ca == other.id) | (cb == other.id)).order_by(model.id)).all()
+        for row in rows:
+            na, nb = (keep.id if v == other.id else v for v in (getattr(row, a), getattr(row, b)))
+            twin = db.scalar(select(model).where(ca == na, cb == nb, getattr(model, same) == getattr(row, same)))
+            if na == nb or twin is not None:
+                if twin is not None and na != nb and row.status == "confirmed":
+                    twin.status = "confirmed"
+                db.delete(row)
+            else:
+                setattr(row, a, na)
+                setattr(row, b, nb)
+            db.flush()
+
+
 def merge(db: Session, actor: Actor, keep: Product, other: Product, quantities: str = "separate") -> dict[str, Any]:
     if keep.id == other.id:
         raise MergeError("Choose two different products")
@@ -283,6 +308,7 @@ def merge(db: Session, actor: Actor, keep: Product, other: Product, quantities: 
     db.execute(update(Attachment).where(Attachment.product_id == other.id).values(product_id=keep.id))
     db.execute(update(ProductSource).where(ProductSource.product_id == other.id).values(product_id=keep.id))
     db.execute(update(ShoppingListItem).where(ShoppingListItem.product_id == other.id).values(product_id=keep.id))
+    _repoint_parts(db, keep, other)
     # One restock setting per product: keep the kept product's, else adopt the other's.
     theirs = db.scalar(select(ReplenishmentProfile).where(ReplenishmentProfile.product_id == other.id))
     if theirs is not None:

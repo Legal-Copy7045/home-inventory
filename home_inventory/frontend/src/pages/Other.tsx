@@ -15,7 +15,7 @@ export function LabelsPage() {
   const [sel, setSel] = useState<Set<number>>(ids("ids"));
   const [locSel, setLocSel] = useState<Set<number>>(ids("locs"));
   const [tab, setTab] = useState<"containers" | "locations">(params.get("locs") && !params.get("ids") ? "locations" : "containers");
-  const [template, setTemplate] = useState(() => localStorageGet("labelTemplate") || me.app.label_templates[0]?.key || "avery_l7160");
+  const [template, setTemplate] = useState(() => localStorageGet("labelTemplate") || (me.app.currency === "USD" ? "avery_5160" : me.app.label_templates[0]?.key) || "avery_l7160");
   // Shelf labels opened from a location list what's kept there by default.
   const [contents, setContents] = useState(!!params.get("locs") && !params.get("ids"));
   // Optional arrow on each label pointing to the shelf/box: key "C<id>" or "L<id>".
@@ -206,9 +206,9 @@ export function LoansPage() {
       </div>
       {tab === "loans" && (
         <div className="card tight">{loans.error && !loans.data ? <ErrorBox error={loans.error} retry={loans.reload} /> : loans.loading ? <Spinner /> : loans.data?.length ? (
-          <div className="list">{loans.data.map((l) => (
+          <div className="list loans">{loans.data.map((l) => (
             <ItemRow key={l.id} item={l.item} right={
-              <div className="s" style={{ textAlign: "right", display: "grid", gap: 4, justifyItems: "end" }}>
+              <div className="s loan-info">
                 <span><b style={{ color: "var(--text)" }}>{l.borrower}</b> · since {fmtDate(l.loaned_at)}</span>
                 {l.expected_return && <span style={{ color: l.overdue ? "var(--danger)" : undefined }}>due {fmtDate(l.expected_return)}</span>}
                 {me.can_edit && <button className="btn small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); run(() => api.post(`loans/${l.id}/return`, {}), "Marked as returned").then(loans.reload); }}><RotateCcw size={14} /> Returned</button>}

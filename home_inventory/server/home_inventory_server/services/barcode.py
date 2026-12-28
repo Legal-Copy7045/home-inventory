@@ -36,7 +36,7 @@ from .inventory import product_out
 from .placement import Resolver
 
 _LOGGER = logging.getLogger(__name__)
-USER_AGENT = "HomeInventory-HomeAssistantApp/0.1 (household inventory; https://github.com/Legal-Copy7045/home-inventory)"
+USER_AGENT = "HomeInventory-HomeAssistantApp/0.1 (household inventory; https://github.com/suspicious-goose/home-inventory)"
 HIT_TTL = timedelta(days=90)
 MISS_TTL = timedelta(days=7)
 

@@ -78,6 +78,16 @@ def stored_name_ok(stored_path: str | None, thumb_path: str | None) -> bool:
         thumb_path is None or _THUMB_NAME.fullmatch(thumb_path) is not None)
 
 
+def check_photo(data: bytes) -> None:
+    """Raise MediaError unless ``data`` is a photo type the App accepts, before anything decodes it further.
+    (MPO, a camera JPEG with extra pictures, opens as JPEG.)"""
+    try:
+        img = Image.open(io.BytesIO(data), formats=[f for f in IMAGE_TYPES if f != "MPO"])
+        img.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as err:
+        raise MediaError("That isn't a photo the App can read; use a JPEG, PNG or WebP") from err
+
+
 class MediaStore:
     def __init__(self, root: Path, max_bytes: int, max_image_px: int) -> None:
         self.root = root

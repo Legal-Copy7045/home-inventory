@@ -9,7 +9,7 @@ slug: home_inventory
 description: >-
   Household inventory with AI photo identification, barcode and QR scanning,
   storage locations, labels, loans and natural-language search.
-url: https://github.com/Legal-Copy7045/home-inventory
+url: https://github.com/suspicious-goose/home-inventory
 arch:
   - aarch64
   - amd64

@@ -600,7 +600,7 @@ export function MaintenanceReportsPage() {
       </div>
       {kind === "upcoming" && (
         <label className="field" style={{ maxWidth: 220 }}>Due within
-          <select value={days} onChange={(e) => set("days", e.target.value)}><option value="7">a week</option><option value="30">a month</option><option value="90">3 months</option><option value="365">a year</option></select>
+          <select value={days} onChange={(e) => set("days", e.target.value)}><option value="7">a week</option><option value="14">two weeks</option><option value="30">a month</option><option value="90">3 months</option><option value="365">a year</option></select>
         </label>
       )}
       <div className="card tight">

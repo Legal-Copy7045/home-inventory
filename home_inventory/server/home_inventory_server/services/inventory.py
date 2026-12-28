@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from .. import audit
 from ..auth import Actor
-from ..events import queue_event
+from ..events import customer_only_product, queue_event
 from ..models import (
     Attachment,
     AttachmentKind,
@@ -578,6 +578,8 @@ def check_low_stock(db: Session, product: Product) -> None:
     db.flush()
     total = product_total(db, product.id)
     if total < product.min_quantity:
+        if customer_only_product(db, product.id):
+            return  # a customer's equipment is never the household's stock
         if product.low_stock_notified_at is None:
             product.low_stock_notified_at = now()
             queue_event(
@@ -652,6 +654,9 @@ def move_item(db: Session, actor: Actor, item: Item, data: MoveIn) -> Item:
     source_location = item.location_id
     original_id = item.id
     if data.quantity and data.quantity < item.quantity:
+        if item.status is ItemStatus.on_loan:
+            # The loan belongs to the whole record: a split-off part would say "on loan" with no loan to return.
+            raise Conflict("Part of a lent item can't be moved: mark the loan returned first")
         item = split_item(db, item, data.quantity)
     before = audit.snapshot(item, ("container_id", "location_id", "status"))
     if data.temporary:

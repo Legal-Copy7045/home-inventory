@@ -173,11 +173,11 @@ def page_images(data: bytes, mime: str | None) -> list[bytes]:
         if n < 1:
             raise ChecklistError("That PDF has no pages")
         return [img for _n, img in pdf_pages(data, list(range(1, min(n, 20) + 1)))]
-    from PIL import Image, UnidentifiedImageError
+    from .media import MediaError, check_photo
 
     try:
-        Image.open(io.BytesIO(data)).verify()
-    except (UnidentifiedImageError, OSError) as err:
+        check_photo(data)
+    except MediaError as err:
         raise ChecklistError("That isn't a photo or a PDF") from err
     return [data]
 

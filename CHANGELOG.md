@@ -7,12 +7,35 @@ Each section is the text of its GitHub release. Versions up to 0.43.1 are descri
 
 ## [0.45.1] - 2026-12-28
 
-A small goose keeps you company when there's nothing left to do.
+A small goose keeps you company when there's nothing left to do, and the fixes from the full check of this version.
 
 ### Changed
 - When a page has nothing to do (Needs attention, Put away, the shopping list, photos to sort, items to finish), a
   small goose stands above the message. He's gone as soon as there's something to do.
 - Updated libraries.
+- Install, update and support links use the project's new address, github.com/suspicious-goose/home-inventory. The old
+  links still redirect.
+- The label sheet starts on Avery 5160 when your currency is US dollars.
+- The Equipment due report has a "two weeks" choice, and the link from Needs attention opens on it.
+
+### Fixed
+- Part of an item that is lent out can't be moved until it's returned; before, the split lost track of the loan.
+- Merging duplicates keeps maintenance parts, "fits this model" links and shopping links, and stock set aside for a
+  repair job stays apart from the merged amount.
+- "Due" text for equipment tracked by both hours and days shows both ("due in 3 h or in 180 days").
+- Leaving a required field empty gets a clear message ("Name can't be empty") instead of a server error.
+- On a phone, Loans & borrowed and Clean-up no longer squeeze text and buttons off the card.
+
+### Security
+- Low-stock notices and Home Assistant events no longer name equipment that belongs only to a customer.
+- The AI service key is removed from error messages and never written to the log; spaces around it are ignored.
+- Uploads from someone who isn't signed in are refused before the file is received.
+- Every photo is checked to be a normal photo type and size before it is opened, including those only used for a
+  question to the AI.
+- Web links in odd formats are refused cleanly, and more kinds of local-network addresses are blocked.
+- The live event stream needs a full administrator connection.
+- The standalone Docker setup no longer mounts your media folder.
+- Both published App images are scanned for known vulnerabilities before release, and built fresh each time.
 
 ## [0.45.0] - 2026-11-30
 

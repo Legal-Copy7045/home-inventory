@@ -86,8 +86,7 @@ jobs:
             org.opencontainers.image.version=${{ inputs.version }}
             org.opencontainers.image.licenses=MIT
           tags: ${{ steps.tags.outputs.list }}
-          cache-from: type=gha,scope=${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+          no-cache: true  # a cached `apk upgrade` layer would publish old Alpine packages
       - name: Smoke-test the image before it is published
         if: matrix.arch == 'amd64'
         env:
@@ -97,6 +96,26 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:8099/api/health && break; sleep 1; done
           curl -sf localhost:8099/api/health
           docker stop hinv
+      # The published image itself is scanned, on both architectures. Trivy runs from its pinned container image (no third-party action, no secrets; the job token is read-only).
+      - name: Image vulnerability scan (Trivy; fixable HIGH or CRITICAL fails, except those accepted in .trivyignore)
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}:${{ inputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/out" \
+            -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy:0.62.1@sha256:fc10faf341a1d8fa8256c5ff1a6662ef74dd38b65034c8ce42346cf958a02d5d \
+            image --quiet --ignore-unfixed --severity HIGH,CRITICAL --ignorefile /.trivyignore \
+            --format json --output /out/report.json "$IMAGE"
+          # One line per finding, with the file it was found in, so the fix is clear.
+          python3 - "$RUNNER_TEMP/trivy/report.json" <<'PY'
+          import json, sys
+          found = [(r["Target"], v) for r in json.load(open(sys.argv[1])).get("Results", []) for v in r.get("Vulnerabilities") or []]
+          for target, v in found:
+              print(f"::error::{v['Severity']} {v['VulnerabilityID']} {v['PkgName']} {v['InstalledVersion']} "
+                    f"(fixed in {v.get('FixedVersion', '?')}) in {v.get('PkgPath') or target}")
+          print(f"{len(found)} fixable HIGH/CRITICAL finding(s)")
+          sys.exit(1 if found else 0)
+          PY
       - name: Save the tested image
         env:
           TAGS: ${{ steps.tags.outputs.list }}

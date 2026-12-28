@@ -418,6 +418,20 @@ def _header(request: Request, name: str) -> str | None:
     return value[:128] or None
 
 
+def refuse_before_body(state, channel: str, scope) -> tuple[int, str] | None:
+    """Why this caller may not send a request body at all (``resolve_actor`` still decides who they are), or None."""
+    if channel == "ingress":
+        client = scope.get("client")
+        if not peer_is_trusted(client[0] if client else None, state.settings.trusted_proxies):
+            return 403, "Requests must come through Home Assistant Ingress"
+        return None
+    given = next((v for k, v in scope.get("headers", []) if k == b"authorization"), b"")
+    scheme, _, token = given.partition(b" ")
+    if scheme.lower() != b"bearer" or not hmac.compare_digest(token.strip(), state.api_token.encode()):
+        return 401, "Invalid API token"
+    return None
+
+
 def resolve_actor(request: Request, db: Session) -> Actor:
     state = request.app.state
     settings: Settings = state.settings

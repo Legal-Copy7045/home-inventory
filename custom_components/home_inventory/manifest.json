@@ -2,13 +2,13 @@
   "domain": "home_inventory",
   "name": "Home Inventory",
   "after_dependencies": ["hassio"],
-  "codeowners": ["@Legal-Copy7045"],
+  "codeowners": ["@suspicious-goose"],
   "config_flow": true,
   "dependencies": ["http", "frontend", "panel_custom", "websocket_api"],
-  "documentation": "https://github.com/Legal-Copy7045/home-inventory",
+  "documentation": "https://github.com/suspicious-goose/home-inventory",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/Legal-Copy7045/home-inventory/issues",
+  "issue_tracker": "https://github.com/suspicious-goose/home-inventory/issues",
   "requirements": [],
   "version": "0.45.1"
 }

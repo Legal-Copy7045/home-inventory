@@ -204,6 +204,8 @@ class Settings:
             raw = pick(name)
             if raw is None or raw == "":
                 continue
+            if isinstance(raw, str):
+                raw = raw.strip()  # a key pasted with a space or line break would be refused, and quoted, by the HTTP library
             try:
                 setattr(s, name, fn(raw))
             except (TypeError, ValueError):

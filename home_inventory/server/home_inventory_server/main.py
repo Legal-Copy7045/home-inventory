@@ -16,6 +16,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -25,6 +26,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from . import __version__
 from .ai import AIService
@@ -44,7 +46,7 @@ from .api.scans import router as scans_router
 from .api.tags import router as tags_router
 from .api.takeaway import router as takeaway_router
 from .api.verify import router as verify_router
-from .auth import AdminBootstrap, HaAdminDirectory, load_or_create_token
+from .auth import AdminBootstrap, HaAdminDirectory, load_or_create_token, refuse_before_body
 from .config import Settings
 from .db import Database, run_migrations
 from .events import EventBus, install_session_hooks
@@ -176,7 +178,7 @@ def create_app(state: AppState, channel: str) -> FastAPI:
             return state.settings.backup_max_mb * MB
         return state.settings.max_upload_mb * MB + MB  # form fields and multipart overhead
 
-    app.add_middleware(BodySizeLimit, limit_for=body_limit)
+    app.add_middleware(BodySizeLimit, limit_for=body_limit, refuse=lambda scope: refuse_before_body(state, channel, scope))
 
     @app.middleware("http")
     async def _headers(request: Request, call_next):
@@ -198,6 +200,14 @@ def create_app(state: AppState, channel: str) -> FastAPI:
         ]
         first = errors[0]["message"].removeprefix("Value error, ") if errors else "Invalid request"
         return JSONResponse({"detail": first, "errors": errors}, status_code=422)
+
+    @app.exception_handler(IntegrityError)
+    async def _empty_field(_request: Request, exc: IntegrityError):
+        # An explicit null for a field that must have a value. Nothing was saved: the session rolls back.
+        found = re.search(r"NOT NULL constraint failed: \w+\.(\w+)", str(exc.orig))
+        if not found:
+            raise exc
+        return JSONResponse({"detail": f"{found[1].replace('_', ' ').capitalize()} can't be empty"}, status_code=422)
 
     @app.get("/api/health", include_in_schema=False)
     def health():

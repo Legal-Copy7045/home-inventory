@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-import io
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -19,6 +17,7 @@ from ..services import inventory as inv
 from ..services import scans as scans_svc
 from ..services import search as search_svc
 from ..services import takeaway as svc
+from ..services.media import MediaError, check_photo
 from ..services.placement import PlacementError, validate_item_target
 from .routes import _err, _get_or_404, _limit, _resolver, _state
 
@@ -156,9 +155,9 @@ async def identify_to_find(request: Request, file: UploadFile = File(...), hint:
     if len(data) > limit:
         raise HTTPException(413, f"File is larger than {limit // (1024 * 1024)} MB")
     try:
-        Image.open(io.BytesIO(data)).verify()
-    except (UnidentifiedImageError, OSError, SyntaxError) as err:
-        raise HTTPException(415, "That isn't a photo") from err
+        check_photo(data)
+    except MediaError as err:
+        raise HTTPException(415, str(err)) from err
     _limit(request, actor, "ai")
     try:
         res = await asyncio.to_thread(st.ai.identify_item, data, (hint or "")[:300] or None)
@@ -195,9 +194,9 @@ async def which_place(request: Request, file: UploadFile = File(...), actor: Act
     if len(data) > st.media.max_bytes:
         raise HTTPException(413, "File too large")
     try:
-        Image.open(io.BytesIO(data)).verify()
-    except (UnidentifiedImageError, OSError, SyntaxError) as err:
-        raise HTTPException(415, "That isn't a photo") from err
+        check_photo(data)
+    except MediaError as err:
+        raise HTTPException(415, str(err)) from err
     _limit(request, actor, "ai")
     hint = "A photo of one shelf, drawer, cupboard or open box. List every separate thing you can see."
     try:

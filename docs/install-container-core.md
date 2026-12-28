@@ -9,7 +9,7 @@ Without the Supervisor there are no Apps, no Ingress, no Supervisor discovery an
 ## 1. Run the companion container
 
 ```bash
-git clone https://github.com/Legal-Copy7045/home-inventory
+git clone https://github.com/suspicious-goose/home-inventory
 cd home-inventory/deploy/standalone
 docker compose up -d --build
 docker compose exec home-inventory cat /data/integration_token
@@ -21,7 +21,7 @@ The container runs without extra Linux capabilities, and the App writes its data
 
 ## 2. Install the integration
 
-HACS → ⋮ → Custom repositories → `https://github.com/Legal-Copy7045/home-inventory` (type *Integration*) → install **Home Inventory**, then restart Home Assistant.
+HACS → ⋮ → Custom repositories → `https://github.com/suspicious-goose/home-inventory` (type *Integration*) → install **Home Inventory**, then restart Home Assistant.
 
 Settings → Devices & services → Add integration → **Home Inventory**:
 
@@ -49,7 +49,8 @@ Everything else works without it: the inventory, labels, scanning, voice answers
 To reuse Home Assistant's AI Task (e.g. Gemini):
 
 - Set up Home Assistant access as in step 3, then set `HINV_AI_PROVIDER: home_assistant`.
-- Mount Home Assistant's `media` folder at `/media`, so photos can be handed to AI Task.
+- No folder to share: photos go to AI Task through Home Assistant's own media upload. If you mounted Home Assistant's
+  `media` folder for an earlier version, you can remove that mount.
 
 Or use `HINV_AI_PROVIDER: gemini` with `HINV_AI_API_KEY`.
 

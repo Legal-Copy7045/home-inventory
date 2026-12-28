@@ -155,6 +155,23 @@ def test_event_stream_api_only(env):
     assert env.admin.get("/api/v1/events/stream").status_code == 403
 
 
+def test_event_stream_refuses_people_forwarded_by_the_sidebar_proxy():
+    # The proxy forwards signed-in people over the integration's channel; the stream names repair jobs.
+    import asyncio
+    from types import SimpleNamespace
+
+    import pytest
+    from fastapi import HTTPException
+
+    from home_inventory_server import auth
+    from home_inventory_server.api.admin import event_stream
+
+    person = auth.Actor(user_id=2, ha_user_id="riley", name="Riley", role=auth.Role.read_only, channel="api")
+    with pytest.raises(HTTPException) as err:
+        asyncio.run(event_stream(SimpleNamespace(app=SimpleNamespace(state=None)), person))
+    assert err.value.status_code == 403
+
+
 # ---------------------------------------------------------------- dashboard
 
 

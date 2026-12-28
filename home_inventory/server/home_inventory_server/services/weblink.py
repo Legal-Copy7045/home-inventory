@@ -58,13 +58,15 @@ class LinkError(ValueError):
 
 # The well-known NAT64 prefix carries the IPv4 address in its low 32 bits.
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
+# The IPv4-translated form (::ffff:0:a.b.c.d, RFC 2765) carries it the same way.
+_TRANSLATED = ipaddress.ip_network("::ffff:0:0:0/96")
 # Local-use NAT64 (RFC 8215): operator-defined layout, so the IPv4 address it
 # leads to can't be known here. Never followed.
 _NAT64_LOCAL = ipaddress.ip_network("64:ff9b:1::/48")
 
 
 def _embedded_ipv4(addr: ipaddress.IPv4Address | ipaddress.IPv6Address):
-    """The IPv4 address an IPv6 address carries (mapped, NAT64 or IPv4-compatible),
+    """The IPv4 address an IPv6 address carries (mapped, translated, NAT64 or IPv4-compatible),
     so it is checked as that address; otherwise ``addr`` itself."""
     if not isinstance(addr, ipaddress.IPv6Address):
         return addr
@@ -72,7 +74,7 @@ def _embedded_ipv4(addr: ipaddress.IPv4Address | ipaddress.IPv6Address):
         return addr.ipv4_mapped
     if addr in _NAT64_LOCAL:
         return addr  # not unwrapped: refused by _resolve_public
-    if addr in _NAT64 or (int(addr) >> 32 == 0 and int(addr) > 1):
+    if addr in _NAT64 or addr in _TRANSLATED or (int(addr) >> 32 == 0 and int(addr) > 1):
         return ipaddress.IPv4Address(int(addr) & 0xFFFFFFFF)
     return addr
 
@@ -83,21 +85,26 @@ def _resolve_public(url: str) -> tuple[str, str]:
     Every address the name resolves to must be public, so a name that mixes
     public and private answers is refused outright.
     """
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        port = parsed.port
+    except ValueError as err:  # such as http://[::1 or http://a:99999/
+        raise LinkError("That link isn't a valid web address") from err
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise LinkError("Only http:// and https:// links are supported")
     if parsed.username or parsed.password:
         raise LinkError("Links with embedded credentials are not supported")
     host = parsed.hostname
     try:
-        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+        infos = socket.getaddrinfo(host, port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
     except (socket.gaierror, UnicodeError) as err:
         raise LinkError(f"Could not find the website {host}") from err
     addresses = []
     for info in infos:
         addr = ipaddress.ip_address(info[4][0].split("%", 1)[0])
         addr = _embedded_ipv4(addr)
-        if not addr.is_global or addr.is_multicast or addr in _NAT64_LOCAL:
+        if (not addr.is_global or addr.is_multicast or addr in _NAT64_LOCAL
+                or getattr(addr, "is_site_local", False)):
             raise LinkError("Links to local or private network addresses are not allowed")
         addresses.append(addr)
     if not addresses:
@@ -118,7 +125,10 @@ def _pinned_request(client: httpx.Client, url: str, timeout: float = TIMEOUT) ->
     header, TLS SNI and certificate verification still use the hostname.
     """
     host, ip = _resolve_public(url)
-    target = httpx.URL(url)
+    try:
+        target = httpx.URL(url)
+    except httpx.InvalidURL as err:
+        raise LinkError("That link isn't a valid web address") from err
     host_header = host if target.port is None else f"{host}:{target.port}"
     request = client.build_request(
         "GET",

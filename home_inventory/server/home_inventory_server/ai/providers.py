@@ -26,9 +26,11 @@ from ..config import Settings
 
 _LOGGER = logging.getLogger(__name__)
 
-def _rejected(name: str, status: int, body: str) -> str:
+def _rejected(name: str, status: int, body: str, secret: str = "") -> str:
     """A user-facing message for a 4xx from an AI service.  The service's own
-    text goes to the log only: it can carry request details."""
+    text goes to the log only: it can carry request details, but never the key."""
+    if secret:
+        body = body.replace(secret, "[key]")
     _LOGGER.warning("%s rejected the request (%s): %s", name, status, body[:500])
     if status in (401, 403):
         return f"{name} refused the request ({status}): check the API key and that the model is allowed."
@@ -38,7 +40,8 @@ def _rejected(name: str, status: int, body: str) -> str:
 
 
 def _unreachable(what: str, err: Exception) -> str:
-    _LOGGER.warning("Could not reach %s: %s", what, err)
+    # Only the kind of error: its text can quote the request, key included.
+    _LOGGER.warning("Could not reach %s (%s)", what, type(err).__name__)
     return f"could not reach {what}"
 
 
@@ -164,7 +167,7 @@ class OpenAICompatibleProvider:
         if r.status_code in (429,) or r.status_code >= 500:
             raise AIProviderError(f"{self.name} error {r.status_code}", retryable=True, rate_limited=r.status_code == 429)
         if r.status_code >= 400:
-            raise AIProviderError(_rejected(self.name, r.status_code, r.text))
+            raise AIProviderError(_rejected(self.name, r.status_code, r.text, self.api_key))
         try:
             msg = r.json()["choices"][0]["message"]
         except (KeyError, IndexError, ValueError) as err:
@@ -212,7 +215,7 @@ class GeminiProvider:
             raise AIProviderError(f"Gemini error {r.status_code}", retryable=True,
                                   rate_limited=r.status_code == 429 or looks_rate_limited(r.text))
         if r.status_code >= 400:
-            raise AIProviderError(_rejected("Gemini", r.status_code, r.text))
+            raise AIProviderError(_rejected("Gemini", r.status_code, r.text, self.api_key))
         try:
             cand = r.json()["candidates"][0]
             text = "".join(p.get("text", "") for p in cand["content"]["parts"])
