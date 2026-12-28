@@ -20,8 +20,9 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
-import audit_ignores  # regression/, on the path from run.py
 import yaml
+
+import audit_ignores  # regression/, on the path from run.py
 
 from . import QC_DIR, ROOT
 from .results import Check, StageResult
