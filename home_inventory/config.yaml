@@ -4,7 +4,7 @@ name: Home Inventory
 version: "0.45.0"
 # Prebuilt images (built by .github/workflows/images.yml for every release),
 # so Home Assistant downloads the App instead of building it on the device.
-image: "ghcr.io/legal-copy7045/{arch}-home-inventory"
+image: "ghcr.io/suspicious-goose/{arch}-home-inventory"
 slug: home_inventory
 description: >-
   Household inventory with AI photo identification, barcode and QR scanning,
