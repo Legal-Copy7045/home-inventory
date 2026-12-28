@@ -14,3 +14,10 @@ bandit:
       Not a bind: a malformed numeric IPv4 spelling is mapped to the string
       "0.0.0.0" as a "never local" marker, so the address check refuses it.
       Accepted by the owner (0.44.0).
+# Advisories pip-audit skips, each only through its `until` date (regression/audit_ignores.py).
+pip_audit:
+  - id: CVE-2026-137940
+    until: 2027-01-15
+    reason: >-
+      Pillow, no fixed version yet: a crafted 32-bit TIFF can crash an ImageMath
+      divide or modulo. Nothing here uses ImageMath. Accepted by the owner (2026-12-27).

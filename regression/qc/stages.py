@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
+import audit_ignores  # regression/, on the path from run.py
 import yaml
 
 from . import QC_DIR, ROOT
@@ -186,7 +187,7 @@ def run_quality(ctx: Ctx) -> StageResult:
                   data={"findings": len(bad), "accepted": len(ok)}))
 
     ctx.log("quality: dependency audit")
-    rc, out = sh(["pip-audit", "--progress-spinner", "off", "-f", "json", str(SERVER)], timeout=900)
+    rc, out = sh(["pip-audit", "--progress-spinner", "off", "-f", "json", *audit_ignores.current(), str(SERVER)], timeout=900)
     try:
         deps = _json_in(out)["dependencies"]
         vulns = [f"{d['name']} {d['version']}: " + ", ".join(v["id"] for v in d["vulns"]) for d in deps if d.get("vulns")]
