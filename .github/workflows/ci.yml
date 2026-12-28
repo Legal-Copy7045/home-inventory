@@ -96,12 +96,12 @@ jobs:
   privacy:
     needs: changes
     if: github.event_name != 'push'
-    uses: suspicious-goose/project-standards/.github/workflows/privacy.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: suspicious-goose/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
 
   privacy-denylist:
     needs: changes
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
-    uses: suspicious-goose/project-standards/.github/workflows/privacy.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: suspicious-goose/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
     with: {denylist: true}
     # Only the one secret it needs, not every secret of the repository.
     secrets:
@@ -110,7 +110,7 @@ jobs:
   secrets:
     needs: changes
     if: github.event_name != 'push'
-    uses: suspicious-goose/project-standards/.github/workflows/gitleaks.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: suspicious-goose/project-standards/.github/workflows/gitleaks.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
     with: {full-history: "${{ needs.changes.outputs.full == 'true' }}"}
 
   # ---- slow groups: each only when its files changed (or weekly) ----
@@ -288,7 +288,7 @@ jobs:
     if: needs.changes.outputs.release == 'true'
     permissions:
       contents: write
-    uses: suspicious-goose/project-standards/.github/workflows/release.yml@f2352c7a17dda60aad40288debfb425514bfb5f1 # v1.6.5
+    uses: suspicious-goose/project-standards/.github/workflows/release.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
     with:
       title: "Home Inventory"
 
