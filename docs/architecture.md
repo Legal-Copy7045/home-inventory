@@ -82,7 +82,7 @@ React 19 + TypeScript, built with Vite. All URLs are relative, so the same build
 | Sidebar access | Ingress | Integration panel (proxy) |
 | User identity | Ingress headers | Integration proxy headers |
 | Integration setup | Automatic discovery | Manual URL + token |
-| AI Task (Gemini via HA) | Automatic | Needs `HINV_HA_URL` + `HINV_HA_TOKEN` and a shared `/media` folder |
+| AI Task (Gemini via HA) | Automatic | Needs `HINV_HA_URL` + `HINV_HA_TOKEN` |
 | Included in HA backups | Yes | No: back up the container's `data` folder, or use the in-app export |
 | HA administrators recognised automatically | Yes | Yes (via the proxy) |
 

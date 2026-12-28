@@ -3,7 +3,7 @@
 name: Home Inventory
 type: ha-app                # Home Assistant App (FastAPI + SQLite, React) with a HACS companion integration
 ui: true
-report_tz: Europe/London
+report_tz: America/New_York
 version_file: VERSION
 changelog: CHANGELOG.md
 security_tools: >-

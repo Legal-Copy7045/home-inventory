@@ -42,7 +42,7 @@ class HAClient:
         try:
             r = httpx.get(f"{self.base}{path}", headers={"Authorization": f"Bearer {self.token}"}, timeout=timeout)
         except httpx.HTTPError as err:
-            _LOGGER.warning("Home Assistant API request to %s failed: %s", path, err)
+            _LOGGER.warning("Home Assistant API request to %s failed (%s)", path, type(err).__name__)  # its text can quote the token
             raise HAUnavailable("Home Assistant didn't answer") from err
         if r.status_code == 404:
             return None

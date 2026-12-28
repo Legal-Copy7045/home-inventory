@@ -503,7 +503,7 @@ def run_live(ctx: Ctx) -> StageResult:
     """Read-only checks of what is published, plus the running App if one is reachable."""
     res = StageResult("live", [], started=now())
     v = app_version()
-    repo = "Legal-Copy7045/home-inventory"
+    repo = "suspicious-goose/home-inventory"
     try:
         try:  # v<version> from 0.44.0 on (the project standard); plain <version> before
             rel = _https_json(f"https://api.github.com/repos/{repo}/releases/tags/v{v}")

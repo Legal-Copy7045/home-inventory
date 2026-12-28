@@ -69,7 +69,7 @@ Until this is done, people add the repository to HACS as a *custom repository*, 
 4. **Validation passes without exemptions**: once topics and brands are in place, remove the `ignore: brands topics` line from the `hacs` job in `.github/workflows/ci.yml` and check that the job is green. `hassfest` must also be green.
 5. **Submit to HACS**:
    1. Fork [hacs/default](https://github.com/hacs/default) and create a branch (not `master`).
-   2. Add `Legal-Copy7045/home-inventory` to the file `integration`, keeping alphabetical order.
+   2. Add `suspicious-goose/home-inventory` to the file `integration`, keeping alphabetical order.
    3. Open a pull request from your own account and fill in every checklist item of their template, with links to a passing HACS action run and hassfest run.
 
    Reviews are done by volunteers and can take weeks. The PR must come from the repository owner's account.

@@ -245,11 +245,17 @@ def test_mixed_public_private_answers_rejected(monkeypatch):
 
 
 @pytest.mark.parametrize("ip", ["127.0.0.1", "::1", "169.254.169.254", "fe80::1", "224.0.0.1", "100.64.0.1",
-                                "::ffff:192.168.0.1", "0.0.0.0", "fc00::1"])
+                                "::ffff:192.168.0.1", "0.0.0.0", "fc00::1", "fec0::1", "::ffff:0:192.168.0.1"])
 def test_non_public_addresses_rejected(monkeypatch, ip):
     _fake_dns(monkeypatch, {"evil.example": [ip]})
     with pytest.raises(LinkError):
         weblink.fetch("http://evil.example/", 1000, "*/*")
+
+
+@pytest.mark.parametrize("url", ["http://[::1", "http://a.example:99999/"])
+def test_malformed_links_get_a_clear_refusal(url):
+    with pytest.raises(LinkError, match="valid web address"):
+        weblink.fetch(url, 1000, "*/*")
 
 
 def test_peer_address_mismatch_rejected():

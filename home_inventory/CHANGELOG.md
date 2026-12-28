@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.45.1
+
+- A small goose stands above the message on pages with nothing left to do, such as Put away and Needs attention.
+- Updated libraries, and links now use the project's new address (github.com/suspicious-goose/home-inventory).
+- Fixes: part of a lent item can't be moved until it's returned, merging duplicates keeps maintenance parts and reserved stock, and Loans and Clean-up fit on a phone.
+- Label sheets start on Avery 5160 when your currency is US dollars.
+- Security fixes from a full check: low-stock notices never name customer equipment, the AI key never reaches the log, and uploads and photos are checked earlier.
+
 ## 0.45.0
 
 - **A simpler menu**, grouped by when you need things: **Do now**, **Find**, **Look after**, **Reports & history** and **Set up**. On a phone every section of More starts open. Prefer the old one? An administrator can switch back in Settings → Menu.

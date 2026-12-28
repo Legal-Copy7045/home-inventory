@@ -208,3 +208,12 @@ def test_manual_covering_variants_with_different_schedules_is_not_chosen_silentl
     fake.responses.append({**MANUAL_V2, "equipment": {**MANUAL_V2["equipment"], "schedule_varies_by_model": True}})
     reading = _read(u, mower["id"], [pdf["id"]])
     assert reading["result"]["model_check"]["status"] == "variants" and reading["result"]["model_check"]["confirm"]
+
+
+def test_attention_names_the_trigger_that_makes_a_job_due():
+    from home_inventory_server.services.attention import _due
+
+    assert _due({"status": "due", "hours_left": 3, "days_left": 180}) == "due in 3 h or in 180 days"
+    assert _due({"status": "due", "hours_left": None, "days_left": 5}) == "due in 5 days"
+    assert _due({"status": "due", "hours_left": 3, "days_left": 0}) == "due today"
+    assert _due({"status": "due"}) == "due soon"

@@ -234,3 +234,9 @@ def test_versions_and_standard_files():
     assert std["standard"] == "1.4.0" and std["weekly_slot"] == "Sun 02:17"
     assert all(b["concept"] and b["what"] for b in std["beyond"])
     assert all(e["rule"] and e["reason"] for e in std["exceptions"])
+
+
+def test_install_addresses_use_the_accounts_current_name():
+    for f in ("README.md", "repository.yaml", "home_inventory/config.yaml", "home_inventory/build.yaml",
+              "home_inventory/DOCS.md", "docs/install-container-core.md", "custom_components/home_inventory/manifest.json"):
+        assert "legal-copy7045" not in (ROOT / f).read_text().lower(), f

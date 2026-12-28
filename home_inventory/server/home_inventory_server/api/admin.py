@@ -260,7 +260,8 @@ async def backup_restore(request: Request, file: UploadFile = File(...), actor: 
 @router.get("/events/stream")
 async def event_stream(request: Request, actor: Actor = Depends(current_actor)):
     st = _state(request)
-    if actor.channel != "api":
+    # The sidebar proxy forwards signed-in people over the same channel: they are never the integration.
+    if actor.channel != "api" or not actor.contextless:
         raise HTTPException(403, "The event stream is for the Home Assistant integration")
     queue = st.bus.subscribe()
 

@@ -12,6 +12,8 @@
   match: ['page:\w+:/settings', 'test_owner_decisions', '/api/v1/(admin|settings|users|me)', 'test_misc']
 - feature: Web app shell (menus, offline, PWA)
   match: ['api\.test', 'e2e:smoke', 'build:frontend', 'typecheck:', 'manual:(dark-theme|phone-layout)']
+- feature: Goose on pages with nothing left to do
+  match: ['empty\.test']
 - feature: Code quality and supply chain
   match: ['^ci:']
 - feature: Published release and images

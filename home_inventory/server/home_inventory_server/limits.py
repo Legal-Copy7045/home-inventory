@@ -18,6 +18,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from typing import Any
 
 from fastapi import HTTPException
 
@@ -25,13 +26,20 @@ MB = 1024 * 1024
 
 
 class BodySizeLimit:
-    def __init__(self, app, limit_for: Callable[[str], int]) -> None:
+    """``refuse`` answers (status, message) for a caller who may not send anything, before any of the body is read:
+    the framework itself only checks who is calling once a whole upload is on disk."""
+
+    def __init__(self, app, limit_for: Callable[[str], int],
+                 refuse: Callable[[Any], tuple[int, str] | None] | None = None) -> None:
         self.app = app
         self.limit_for = limit_for
+        self.refuse = refuse
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
             return await self.app(scope, receive, send)
+        if self.refuse and (no := self.refuse(scope)):
+            return await _answer(send, *no)
         limit = self.limit_for(scope["path"])
         for name, value in scope.get("headers", []):
             if name == b"content-length":
@@ -73,8 +81,12 @@ class _BodyTooLarge(Exception):
 
 
 async def _too_large(send, limit: int) -> None:
-    body = json.dumps({"detail": f"Upload is larger than the {limit // MB} MB limit"}).encode()
-    await send({"type": "http.response.start", "status": 413,
+    await _answer(send, 413, f"Upload is larger than the {limit // MB} MB limit")
+
+
+async def _answer(send, status: int, detail: str) -> None:
+    body = json.dumps({"detail": detail}).encode()
+    await send({"type": "http.response.start", "status": status,
                 "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
     await send({"type": "http.response.body", "body": body})
 

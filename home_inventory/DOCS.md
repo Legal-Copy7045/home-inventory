@@ -56,7 +56,7 @@ AI is optional. Without it you type the details in. Search still works: the buil
 
 The first administrator comes from Home Assistant: anyone who is a Home Assistant administrator is an administrator here, as is anyone listed in `admin_users`. If the App can't read Home Assistant's user list and nobody is configured, nobody is made administrator automatically. Instead, the app shows **Set up administrator**: copy the setup code from this App's **Log** tab and enter it there.
 
-- **Administrator**: everything, plus settings, user roles, backup and restore, and permanent deletion.
+- **Administrator**: everything, plus settings, user roles, backup and restore, and emptying the trash. Members can remove a photo or document from a record, which can't be undone.
 - **Member**: search, add, edit, move, lend, scan, manage containers and locations, view history, restore from trash.
 - **Read-only**: view and search only.
 
@@ -331,11 +331,11 @@ Set a minimum and a restock level in an item's **Restock** section, and add wher
 
 **Adding by hand.** **Add to the list** on the *Shopping list* tab: search your inventory, or type something you don't have yet and (optionally) its maker, part number, shop code, barcode and product page. A barcode you already know adds that item rather than a new one.
 
-**Bought.** Confirm the quantity and price, and where it goes: added to one of the places you already keep it (showing the new total), somewhere else (pick a box or location, or leave it to sort later), or just recorded as bought. Something that wasn't in your inventory becomes an item in the place you choose. See the [restock guide](https://github.com/Legal-Copy7045/home-inventory/blob/main/docs/replenishment.md) for what each shop allows.
+**Bought.** Confirm the quantity and price, and where it goes: added to one of the places you already keep it (showing the new total), somewhere else (pick a box or location, or leave it to sort later), or just recorded as bought. Something that wasn't in your inventory becomes an item in the place you choose. See the [restock guide](https://github.com/suspicious-goose/home-inventory/blob/main/docs/replenishment.md) for what each shop allows.
 
 ## NFC tags
 
-Stick NFC tags on equipment, boxes or shelves. Tapping one with your phone opens the record, or goes straight to an action such as *Log hours*. Assign tags from the record's **NFC tags** section. Android phones can write tags directly; on iPhone, copy the link into an NFC writer app. See the [NFC guide](https://github.com/Legal-Copy7045/home-inventory/blob/main/docs/nfc.md).
+Stick NFC tags on equipment, boxes or shelves. Tapping one with your phone opens the record, or goes straight to an action such as *Log hours*. Assign tags from the record's **NFC tags** section. Android phones can write tags directly; on iPhone, copy the link into an NFC writer app. See the [NFC guide](https://github.com/suspicious-goose/home-inventory/blob/main/docs/nfc.md).
 
 ## Related items and kits
 
@@ -401,4 +401,4 @@ The App's data (database, photos, receipts) is included in Home Assistant backup
 
 ## Support
 
-See https://github.com/Legal-Copy7045/home-inventory
+See https://github.com/suspicious-goose/home-inventory

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Camera, Hand, Home, MapPin, Minus, Route, ScanLine } from "lucide-react";
 import { api, ApiError, type Item } from "../api";
-import { ErrorBox, Sheet, Spinner, Thumb, useApi, useToast } from "./ui";
+import { Empty, ErrorBox, Sheet, Spinner, Thumb, useApi, useToast } from "./ui";
 
 export type TakenItem = Item & { mine: boolean };
 export interface Place { container_id: number | null; location_id: number | null; label: string }
@@ -284,7 +284,7 @@ export function PutAwayRoutePage() {
       </div>
       {route.error && <ErrorBox error={route.error} />}
       {!route.data ? (!route.error && <Spinner />) : !route.data.stops.length ? (
-        <div className="empty">Nothing to put away. After a job, use <Link to="/scan?mode=collect">Scan → Collect</Link> to gather what you used.</div>
+        <Empty goose>Nothing to put away. After a job, use <Link to="/scan?mode=collect">Scan → Collect</Link> to gather what you used.</Empty>
       ) : route.data.stops.map((s) => {
         const newRoom = s.room !== room;
         room = s.room;

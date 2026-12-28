@@ -29,17 +29,17 @@ It is built as a **Home Assistant App** (formerly "add-on"), opened from the Hom
 
 ## Before you install
 
-- **Hobby project, no warranty.** Home Inventory is maintained in spare time and comes with no support guarantee (MIT licence). Bugs and ideas are welcome in [GitHub issues](https://github.com/Legal-Copy7045/home-inventory/issues). Please include the App log and your Home Assistant version.
+- **Hobby project, no warranty.** Home Inventory is maintained in spare time and comes with no support guarantee (MIT licence). Bugs and ideas are welcome in [GitHub issues](https://github.com/suspicious-goose/home-inventory/issues). Please include the App log and your Home Assistant version.
 - **Back up first.** Take a Home Assistant backup before installing or updating. The App keeps its own database snapshot before every database upgrade (see [storage and backup](docs/storage-and-backup.md)), but a full backup is your safety net.
 - **Local only.** Your inventory and photos stay on your Home Assistant. Nothing is sent anywhere unless you turn on AI identification or online barcode lookups, and those send only what that request needs (the photo, barcode or search question). See [security](docs/security.md) and [AI configuration](docs/ai.md).
 - **Requirements:** Home Assistant OS or Supervised for the App (64-bit: `aarch64` or `amd64`, e.g. Raspberry Pi 4/5, Home Assistant Green/Yellow, x86 mini PCs). Home Assistant 2025.1 or newer for the companion integration. AI features need an AI Task entity (e.g. the Google Gemini integration's free tier) or an API key.
 
 ## Installation (Home Assistant OS or Supervised)
 
-[![Add the Home Inventory App repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FLegal-Copy7045%2Fhome-inventory)
-[![Open the companion integration in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Legal-Copy7045&repository=home-inventory&category=integration)
+[![Add the Home Inventory App repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsuspicious-goose%2Fhome-inventory)
+[![Open the companion integration in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=suspicious-goose&repository=home-inventory&category=integration)
 
-1. **Add the repository**: use the first button above, or go to Settings → Apps → App store → ⋮ → **Repositories** and add `https://github.com/Legal-Copy7045/home-inventory`.
+1. **Add the repository**: use the first button above, or go to Settings → Apps → App store → ⋮ → **Repositories** and add `https://github.com/suspicious-goose/home-inventory`.
 2. **Install** "Home Inventory" from the store. This takes a few minutes. Where no prebuilt image is available for a version, your device builds it.
 3. **Configure** (optional), on the App's *Configuration* tab. The default AI provider, `home_assistant`, uses an AI Task entity you already have, such as Google Gemini. No extra key is needed.
 4. **Start** the App, and enable *Start on boot*, *Watchdog* and *Show in sidebar*.

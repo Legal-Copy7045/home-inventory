@@ -32,8 +32,6 @@ services:
       HINV_AI_PROVIDER: none
     volumes:
       - ./data:/data
-      # For AI Task image hand-off, share Home Assistant's media folder:
-      # - /path/to/homeassistant/media:/media
     # No extra privileges inside the container.
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

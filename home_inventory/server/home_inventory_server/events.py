@@ -92,17 +92,32 @@ class EventBus:
                 _LOGGER.warning("Dropping event for slow subscriber")
 
 
+def customer_only_product(db: Session, product_id: int) -> bool:
+    """Whether only customers have ever had this product: every record of it, deleted ones too, is theirs."""
+    from sqlalchemy import func, select
+
+    from .models import Item, ItemOwner
+
+    total, theirs = db.execute(
+        select(func.count(Item.id), func.count(ItemOwner.item_id))
+        .select_from(Item).outerjoin(ItemOwner, ItemOwner.item_id == Item.id).where(Item.product_id == product_id)).one()
+    return total > 0 and total == theirs
+
+
 def _without_customer_names(db: Session, data: dict[str, Any]) -> dict[str, Any]:
     """Home Assistant's event bus is visible to every Home Assistant user, so
     events about customer equipment never carry its name."""
     ids = list(data.get("item_ids") or []) + ([data["item_id"]] if data.get("item_id") else [])
     named = [k for k in NAME_FIELDS if k in data]
-    if not ids or not named:
+    if not named or not (ids or data.get("product_id")):
         return data
     from .models import ItemOwner
 
     db.flush()
-    if not any(db.get(ItemOwner, i) is not None for i in ids):
+    if not ids:
+        if not customer_only_product(db, data["product_id"]):
+            return data
+    elif not any(db.get(ItemOwner, i) is not None for i in ids):
         return data
     out = {**data, "customer_equipment": True}
     real = [str(data[k]) for k in ("name", "item_name") if isinstance(data.get(k), str) and data[k] != "Customer equipment"]

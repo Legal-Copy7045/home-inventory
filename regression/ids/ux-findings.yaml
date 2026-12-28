@@ -1,7 +1,7 @@
 # Stable IDs for the ux-findings checks. Written by regression/run.py.
 # Never renumber or reuse an ID; a check that goes away is marked retired.
 prefix: W
-next: 105
+next: 141
 ids:
   W0001:
     key: merge:equipment-and-maintenance-repairs-are-two-menu-entries-for-one-domain
@@ -315,3 +315,111 @@ ids:
   W0104:
     key: other:full-page-phone-screenshots-show-the-fixed-bottom-bar-in-the-middle-of-the-page
     added: '2026-11-30'
+  W0105:
+    key: naming:quick-photos-opens-two-different-screens
+    added: '2026-12-28'
+  W0106:
+    key: layout:activity-history-and-the-whole-set-up-group-are-below-the-fold-in-the-sidebar
+    added: '2026-12-28'
+  W0107:
+    key: duplicate:item-page-offers-the-same-actions-twice-including-restock-alert-when-one-is-alre
+    added: '2026-12-28'
+  W0108:
+    key: other:a-job-due-soon-by-hours-is-described-as-due-in-180-days
+    added: '2026-12-28'
+  W0109:
+    key: other:next-two-weeks-group-opens-a-30-day-report
+    added: '2026-12-28'
+  W0110:
+    key: layout:home-attention-card-silently-drops-groups-beyond-the-first-four
+    added: '2026-12-28'
+  W0111:
+    key: duplicate:home-shows-the-same-loan-and-low-stock-several-times
+    added: '2026-12-28'
+  W0112:
+    key: duplicate:location-page-has-two-visual-maps-entries
+    added: '2026-12-28'
+  W0113:
+    key: naming:one-action-has-several-names
+    added: '2026-12-28'
+  W0114:
+    key: naming:items-means-pieces-on-home-and-records-on-the-items-page
+    added: '2026-12-28'
+  W0115:
+    key: long-flow:no-way-to-add-equipment-from-the-equipment-page
+    added: '2026-12-28'
+  W0116:
+    key: dead-end:read-only-pages-tell-the-viewer-to-do-things-they-cannot-do
+    added: '2026-12-28'
+  W0117:
+    key: dead-end:with-ai-off-home-still-pushes-a-shelf-photo-and-see-settings-leads-nowhere-actio
+    added: '2026-12-28'
+  W0118:
+    key: placement:view-only-categories-sits-under-set-up-for-members-and-under-find-for-read-only-
+    added: '2026-12-28'
+  W0119:
+    key: placement:web-link-prefill-is-at-the-bottom-of-add-item
+    added: '2026-12-28'
+  W0120:
+    key: layout:delete-buttons-differ-from-page-to-page
+    added: '2026-12-28'
+  W0121:
+    key: keep-separate:keep-customer-and-repair-screens-apart-from-what-read-only-sees
+    added: '2026-12-28'
+  W0122:
+    key: keep-separate:keep-put-away-route-check-inventory-and-loans-as-separate-entries
+    added: '2026-12-28'
+  W0123:
+    key: dead-end:pages-opened-from-a-box-shelf-or-list-have-no-back-arrow
+    added: '2026-12-28'
+  W0124:
+    key: placement:container-photo-and-label-actions-sit-below-the-whole-activity-log
+    added: '2026-12-28'
+  W0125:
+    key: layout:loans-row-the-returned-button-covers-the-lent-to-badge
+    added: '2026-12-28'
+  W0126:
+    key: layout:merge-into-this-one-is-clipped-in-both-duplicate-cards
+    added: '2026-12-28'
+  W0127:
+    key: long-flow:stock-check-rows-are-cramped-and-finish-check-scrolls-away
+    added: '2026-12-28'
+  W0128:
+    key: long-flow:labels-the-things-to-print-are-below-a-full-screen-of-options
+    added: '2026-12-28'
+  W0129:
+    key: other:label-sheet-defaults-to-an-a4-avery-size
+    added: '2026-12-28'
+  W0130:
+    key: naming:items-means-pieces-in-some-places-and-records-in-others
+    added: '2026-12-28'
+  W0131:
+    key: naming:one-job-has-many-names-check-photo-take
+    added: '2026-12-28'
+  W0132:
+    key: duplicate:location-page-offers-visual-maps-and-nfc-tag-twice
+    added: '2026-12-28'
+  W0133:
+    key: duplicate:ask-box-on-home-duplicates-the-search-tab-maintenance-reports-have-two-doors
+    added: '2026-12-28'
+  W0134:
+    key: layout:tab-rows-run-off-screen-hiding-customers-and-shopping-list
+    added: '2026-12-28'
+  W0135:
+    key: layout:kit-item-name-truncated-to-18v-battery
+    added: '2026-12-28'
+  W0136:
+    key: dead-end:read-only-users-see-instructions-and-buttons-they-cannot-use
+    added: '2026-12-28'
+  W0137:
+    key: naming:dates-are-shown-in-two-or-three-formats
+    added: '2026-12-28'
+  W0138:
+    key: placement:import-from-excel-takes-the-top-spot-on-locations
+    added: '2026-12-28'
+  W0139:
+    key: long-flow:settings-is-one-2-800-px-page-with-a-single-save-in-the-middle
+    added: '2026-12-28'
+  W0140:
+    key: keep-separate:keep-these-separate-scan-vs-check-inventory-use-vs-lend-vs-move-delete-vs-the-ot
+    added: '2026-12-28'

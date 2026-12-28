@@ -199,7 +199,7 @@ export function ShoppingPage() {
                 )}
               </Section>
             );
-          }) : <Empty>The shopping list is empty. Add items from <b>Running low</b> or an item's Restock section.</Empty>}
+          }) : <Empty goose>The shopping list is empty. Add items from <b>Running low</b> or an item's Restock section.</Empty>}
         </>
       )}
       {handoff && (
